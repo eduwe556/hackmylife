@@ -120,7 +120,7 @@ const GAME_DATA = {
   /* ---- Credits ---- */
   credits: {
     version: "v1.0.0 // ",
-    developers: "Built by an InnovaFix Studio.\n// edit this in data.js → credits.developers",
+    developers: "Built by an InnovaFix Studio.\n// Taliat Ibrahim sends his regard",
     specialThanks: "every hacker who ever typed `matrix` in a terminal.",
     disclaimer: "This is a game. No real systems were harmed.\nDon't actually hack people. The heat isn't worth it.",
     footer: [
