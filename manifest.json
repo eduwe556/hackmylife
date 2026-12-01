@@ -4,7 +4,7 @@
   "description": "A hacker simulation game. Run missions in a terminal, manage energy and heat, don't get caught.",
   "start_url": "./index.html",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "portrait",
   "background_color": "#050505",
   "theme_color": "#050505",
