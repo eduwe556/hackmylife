@@ -13,11 +13,11 @@ const GAME_DATA = {
   tips: [
     "Every job burns heat. Cross a notch and the cops notice.",
     "Wipe your logs before you exit. Untraced actions cost less.",
-    "Missions unlock in order — finish one to open the next.",
+    "Missions unlock in order, finish one to open the next.",
     "Points (◈) buy hints. Two free per scenario, then 5 ◈ each.",
     "Heat cools at 1 per 5 minutes when you're not hacking.",
     "Hit 100 heat and you get busted. Lose XP and points.",
-    "Energy refills 50/hour — or 150 ◈ for instant full.",
+    "Energy refills 50/hour or 150 ◈ for instant full.",
     "The Black Market sells permanent tools. VPN cuts heat gain by 25%.",
     "Type `matrix` in any terminal. It doesn't help. It's just cool.",
     "A Burner Laptop cuts energy cost by 15%. Worth every point.",
