@@ -1,0 +1,198 @@
+/* ============================================================
+   HackMyLife — Desktop OS skin
+   ============================================================ */
+
+/* ---------- DESKTOP ---------- */
+#desktop{
+  flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;
+}
+.desktop-os{
+  position:relative;z-index:2;
+  flex:1;display:flex;flex-direction:column;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(34,255,136,.08), transparent 40%),
+    radial-gradient(circle at 80% 100%, rgba(34,255,136,.06), transparent 50%),
+    var(--bg);
+}
+
+.desktop-topbar{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:.7rem 1rem;border-bottom:1px solid var(--line);
+  background:rgba(12,15,12,.85);backdrop-filter:blur(6px);
+  flex-shrink:0;
+}
+.desktop-brand{
+  color:var(--green);font-weight:700;letter-spacing:.1em;font-size:.85rem;
+  text-shadow:0 0 8px rgba(34,255,136,.4);
+}
+.os-ver{color:var(--muted);font-size:.6rem;letter-spacing:.05em;margin-left:.4em}
+.desktop-status{display:flex;gap:.4rem;align-items:center}
+.os-pill{
+  background:var(--panel-2);border:1px solid var(--line);
+  padding:.25em .6em;border-radius:3px;font-size:.7rem;
+  color:var(--yellow);letter-spacing:.04em;
+}
+.os-pill.dim{color:var(--muted)}
+
+.desktop-icons{
+  flex:1;display:flex;flex-direction:column;
+  gap:1.25rem;padding:2rem 1.5rem;align-items:flex-start;
+}
+.desk-icon{
+  display:flex;flex-direction:column;align-items:center;gap:.35rem;
+  background:transparent;border:none;cursor:pointer;
+  font-family:inherit;padding:0;position:relative;
+  touch-action:manipulation;
+}
+.icon-glyph{
+  width:64px;height:64px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg, var(--panel-2), var(--panel));
+  border:1px solid var(--green-dim);border-radius:12px;
+  font-size:1.8rem;color:var(--green);
+  text-shadow:0 0 8px rgba(34,255,136,.4);
+  transition:transform .15s,box-shadow .15s,border-color .15s;
+}
+.icon-glyph.linus{font-family:var(--font-mono);font-size:1.25rem;letter-spacing:-1px}
+.desk-icon:hover .icon-glyph,
+.desk-icon:active .icon-glyph{
+  transform:translateY(-2px);
+  border-color:var(--green);
+  box-shadow:0 0 24px rgba(34,255,136,.35);
+}
+.icon-label{
+  color:var(--text);font-size:.72rem;letter-spacing:.04em;
+  background:rgba(0,0,0,.4);padding:.15em .5em;border-radius:2px;
+}
+.icon-badge{
+  position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;
+  background:var(--red);color:#fff;border-radius:9px;
+  font-size:.6rem;display:flex;align-items:center;justify-content:center;
+  padding:0 .3em;font-weight:bold;
+}
+.desktop-dock{
+  border-top:1px solid var(--line);padding:.6rem 1rem;text-align:center;
+  flex-shrink:0;background:rgba(12,15,12,.85);
+}
+.dock-hint{color:var(--muted);font-size:.65rem;letter-spacing:.1em}
+
+/* ---------- APP WINDOW ---------- */
+#app-window{
+  flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;
+  background:rgba(0,0,0,.6);
+}
+.win{
+  flex:1;display:flex;flex-direction:column;
+  max-width:100%;background:var(--bg);
+  border:1px solid var(--green-dim);
+  margin:.5rem;border-radius:6px;overflow:hidden;
+  box-shadow:0 0 40px rgba(34,255,136,.15);
+  position:relative;z-index:2;min-height:0;
+}
+.win-titlebar{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:.6rem 1rem;background:var(--panel-2);
+  border-bottom:1px solid var(--line);flex-shrink:0;
+}
+#win-title{color:var(--green);font-size:.8rem;letter-spacing:.08em;font-weight:700}
+.win-close{
+  background:none;border:none;color:var(--muted);cursor:pointer;
+  font-size:.9rem;padding:.15em .5em;font-family:inherit;
+}
+.win-close:hover{color:var(--red)}
+.win-body{
+  flex:1;overflow-y:auto;min-height:0;
+  display:flex;flex-direction:column;
+}
+
+/* ---------- MAIL APP ---------- */
+.mail-list{padding:1rem;display:flex;flex-direction:column;gap:.6rem}
+.mail-item{
+  background:var(--panel);border:1px solid var(--line);
+  padding:.75rem 1rem;border-radius:4px;cursor:pointer;
+  display:flex;flex-direction:column;gap:.2rem;
+  transition:border-color .15s,background .15s;
+}
+.mail-item:hover{border-color:var(--green-dim);background:var(--panel-2)}
+.mail-item.unread{border-left:3px solid var(--green)}
+.mail-from{color:var(--green);font-size:.75rem;letter-spacing:.05em;font-weight:700}
+.mail-subject{color:var(--text);font-size:.85rem}
+.mail-time{color:var(--muted);font-size:.65rem;margin-top:.15rem}
+.mail-empty{
+  padding:2rem 1rem;text-align:center;color:var(--muted);font-size:.8rem;
+}
+.mail-reader{padding:1rem;display:flex;flex-direction:column;gap:.75rem}
+.mail-reader h2{color:var(--green);font-size:1rem;letter-spacing:.05em;margin-bottom:.25rem}
+.mail-reader .from-line{color:var(--muted);font-size:.72rem}
+.mail-reader .body{color:var(--text);font-size:.85rem;line-height:1.6;white-space:pre-wrap}
+
+/* ---------- LINUS GATE (matrix login) ---------- */
+.linus-gate{
+  position:relative;flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:1.5rem;overflow:hidden;min-height:0;
+}
+#matrix-canvas{
+  position:absolute;inset:0;width:100%;height:100%;
+  z-index:0;opacity:.55;background:#000;
+}
+.gate-inner{
+  position:relative;z-index:2;display:flex;flex-direction:column;
+  align-items:center;gap:1rem;text-align:center;
+  background:rgba(0,0,0,.65);padding:1.5rem;border-radius:6px;
+  border:1px solid var(--green-faint);
+}
+.gate-inner h2{
+  color:var(--green);font-size:1rem;letter-spacing:.15em;
+  text-shadow:0 0 10px rgba(34,255,136,.5);
+}
+.gate-inner p{color:var(--muted);font-size:.75rem;letter-spacing:.05em}
+.gate-btn{
+  background:transparent;border:1px solid var(--green);color:var(--green);
+  font-family:inherit;font-size:.85rem;letter-spacing:.15em;
+  padding:.8em 1.6em;cursor:pointer;border-radius:3px;
+  animation:pulse 1.6s ease-in-out infinite;
+  transition:background .15s,color .15s;
+  touch-action:manipulation;
+}
+.gate-btn:hover,.gate-btn:focus-visible{
+  background:var(--green);color:var(--bg);box-shadow:0 0 20px rgba(34,255,136,.6);outline:none;
+}
+
+/* ---------- SETTINGS ---------- */
+.settings-panel{padding:1rem;display:flex;flex-direction:column;gap:.75rem}
+.setting-row{
+  background:var(--panel);border:1px solid var(--line);
+  padding:.85rem 1rem;border-radius:4px;
+  display:flex;justify-content:space-between;align-items:center;gap:.75rem;
+}
+.setting-info{display:flex;flex-direction:column;gap:.2rem;flex:1;min-width:0}
+.setting-name{color:var(--green);font-size:.8rem;letter-spacing:.05em}
+.setting-desc{color:var(--muted);font-size:.7rem;line-height:1.4}
+.toggle{
+  flex-shrink:0;width:44px;height:24px;background:var(--green-faint);
+  border:1px solid var(--line);border-radius:12px;position:relative;
+  cursor:pointer;transition:background .15s;
+  touch-action:manipulation;padding:0;
+}
+.toggle::after{
+  content:'';position:absolute;top:2px;left:2px;
+  width:18px;height:18px;background:var(--muted);
+  border-radius:50%;transition:transform .15s,background .15s;
+}
+.toggle.on{background:rgba(34,255,136,.25);border-color:var(--green-dim)}
+.toggle.on::after{transform:translateX(20px);background:var(--green)}
+.danger-zone{
+  margin-top:.5rem;padding:.85rem 1rem;border:1px solid rgba(255,68,85,.4);
+  border-radius:4px;background:rgba(255,68,85,.05);
+  display:flex;flex-direction:column;gap:.6rem;
+}
+.danger-title{color:var(--red);font-size:.75rem;letter-spacing:.1em}
+.danger-desc{color:var(--muted);font-size:.7rem;line-height:1.4}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.btn.danger:hover{background:rgba(255,68,85,.1)}
+.install-note{
+  background:var(--panel);border:1px solid var(--line);
+  padding:.75rem 1rem;border-radius:4px;
+  color:var(--muted);font-size:.72rem;line-height:1.5;
+}
+.install-note strong{color:var(--green)}

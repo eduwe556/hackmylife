@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050505" />
+  <meta name="description" content="HackMyLife — live two lives. Hack by night, survive by day." />
+  <title>HackMyLife</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="desktop.css" />
+</head>
+<body>
+
+  <!-- BOOT -->
+  <div id="boot-screen" class="screen">
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="boot-inner">
+      <pre id="boot-log"></pre>
+      <h1 id="game-title" class="title" aria-label="HackMyLife">
+        <span class="title-text">HackMyLife</span><span class="cursor" aria-hidden="true">_</span>
+      </h1>
+      <div id="loading-section">
+        <div id="loading-bar" role="progressbar" aria-label="Loading game"></div>
+        <p id="tip-text" class="tip"></p>
+      </div>
+      <button id="start-prompt" class="start-prompt hidden" type="button">[ TAP TO START ]</button>
+    </div>
+  </div>
+
+  <!-- DESKTOP -->
+  <div id="desktop" class="screen hidden">
+    <div class="scanlines" aria-hidden="true"></div>
+
+    <div class="desktop-os">
+      <div class="desktop-topbar">
+        <span class="desktop-brand">HackMyLife <span class="os-ver">OS v1.0</span></span>
+        <div class="desktop-status">
+          <span id="desktop-points" class="os-pill">◈ 0</span>
+          <span id="desktop-clock" class="os-pill dim">--:--</span>
+        </div>
+      </div>
+
+      <div class="desktop-icons">
+        <button class="desk-icon" data-app="mail" type="button">
+          <div class="icon-glyph mail">✉</div>
+          <span class="icon-label">HackMyMail</span>
+          <span class="icon-badge hidden" id="mail-badge">0</span>
+        </button>
+        <button class="desk-icon" data-app="linus" type="button">
+          <div class="icon-glyph linus">&gt;_</div>
+          <span class="icon-label">HackMyLinus</span>
+        </button>
+        <button class="desk-icon" data-app="market" type="button">
+          <div class="icon-glyph market">▣</div>
+          <span class="icon-label">Black Market</span>
+        </button>
+        <button class="desk-icon" data-app="credits" type="button">
+          <div class="icon-glyph credits">©</div>
+          <span class="icon-label">Credits</span>
+        </button>
+        <button class="desk-icon" data-app="settings" type="button">
+          <div class="icon-glyph settings">⚙</div>
+          <span class="icon-label">Settings</span>
+        </button>
+      </div>
+
+      <div class="desktop-dock">
+        <span class="dock-hint">tap an app to open</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP WINDOW -->
+  <div id="app-window" class="screen hidden">
+    <div class="win">
+      <div class="win-titlebar">
+        <span id="win-title">app</span>
+        <button id="win-close" class="win-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="win-body" class="win-body"></div>
+    </div>
+  </div>
+
+  <!-- Modals -->
+  <div id="tutorial-modal" class="modal hidden">
+    <div class="modal-card">
+      <h2>Welcome, operator.</h2>
+      <p>Here's the deal:</p>
+      <ul>
+        <li><strong>HackMyMail</strong> is your inbox — jobs and announcements.</li>
+        <li><strong>HackMyLinus</strong> is the terminal — your hacking life.</li>
+        <li><strong>Black Market</strong> — permanent tools. VPN, Burner Laptop, Safe House, Botnet.</li>
+        <li><strong>Credits</strong> — who built this.</li>
+        <li><strong>Energy</strong> drains when you hack. Refills over ~2 hours.</li>
+        <li><strong>Points</strong> (◈) come from missions, story, dailies, quests.</li>
+        <li><strong>Help</strong> in a mission is free twice, then costs 5 ◈.</li>
+      </ul>
+      <button id="tutorial-close" class="btn primary" type="button">GOT IT</button>
+    </div>
+  </div>
+
+  <div id="mission-modal" class="modal hidden">
+    <div class="modal-card wide">
+      <button id="mission-close" class="modal-x" type="button" aria-label="Close">✕</button>
+      <div id="mission-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Tutorial overlay -->
+  <div id="tutorial-overlay" class="tutorial-overlay hidden">
+    <div class="tut-arrow" id="tut-arrow">▲</div>
+    <div class="tut-bubble" id="tut-bubble">
+      <div class="tut-step" id="tut-step">1 / 5</div>
+      <div class="tut-text" id="tut-text"></div>
+      <div class="tut-actions">
+        <button class="btn ghost" id="tut-skip" type="button">SKIP</button>
+        <button class="btn primary" id="tut-next" type="button">NEXT</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="data.js"></script>
+  <script src="state.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
