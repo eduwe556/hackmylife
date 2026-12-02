@@ -213,6 +213,13 @@ function estimatedEnergy(s) {
   }, 0);
 }
 
+function formatTime(seconds) {
+  const s = Math.max(0, Math.round(seconds));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${m}:${String(r).padStart(2, "0")}`;
+}
+
 function substIP(text) {
   const ip = currentMission?.ip || "<ip>";
   return String(text).replace(/<ip>|\{ip\}/gi, ip);
@@ -249,6 +256,7 @@ function getDailyChallenge() {
     difficulty: Math.min(5, base.difficulty + 1),
     rewardPoints: base.rewardPoints * 3,
     rewardXp: base.rewardXp * 2,
+    timeLimit: (base.timeLimit || 120) + 30,
     isDaily: true,
   };
 }
@@ -271,6 +279,28 @@ function checkAchievements() {
       }
     } catch {}
   });
+}
+
+/* ---------- REWARDS BADGE ---------- */
+function getClaimableRewardsCount() {
+  let count = 0;
+  if (STATE.pendingDaily > 0) count++;
+  GAME_DATA.quests.forEach(q => {
+    if (questClaimable(q)) count++;
+  });
+  return count;
+}
+
+function updateRewardsBadge() {
+  const badge = document.getElementById("rewards-badge");
+  if (!badge) return;
+  const count = getClaimableRewardsCount();
+  if (count > 0) {
+    badge.textContent = count;
+    badge.classList.remove("hidden");
+  } else {
+    badge.classList.add("hidden");
+  }
 }
 
 /* ---------- TUTORIAL TOUR ---------- */
@@ -473,22 +503,18 @@ function renderCredits(body) {
         <h1 class="credits-title">HACKMYLIFE</h1>
         <p class="credits-version">${escapeHtml(c.version)}</p>
       </div>
-
       <div class="credits-block">
         <div class="credits-label">// BUILT BY</div>
         <div class="credits-value">${escapeHtml(c.developers).replace(/\n/g, '<br>')}</div>
       </div>
-
       <div class="credits-block">
         <div class="credits-label">// SPECIAL THANKS</div>
         <div class="credits-value">${escapeHtml(c.specialThanks)}</div>
       </div>
-
       <div class="credits-block">
         <div class="credits-label">// DISCLAIMER</div>
         <div class="credits-value">${escapeHtml(c.disclaimer).replace(/\n/g, '<br>')}</div>
       </div>
-
       <div class="credits-footer">
         ${c.footer.map(line => `<p>${escapeHtml(line)}</p>`).join('')}
       </div>
@@ -586,7 +612,7 @@ function renderLinusDashboard(body) {
       <button class="nav-btn active" data-tab="missions" type="button">MISSIONS</button>
       <button class="nav-btn" data-tab="story" type="button">STORY</button>
       <button class="nav-btn" data-tab="commands" type="button">COMMANDS</button>
-      <button class="nav-btn" data-tab="rewards" type="button">REWARDS</button>
+      <button class="nav-btn" data-tab="rewards" type="button">REWARDS<span class="nav-badge hidden" id="rewards-badge"></span></button>
     </nav>`;
 
   document.querySelectorAll(".nav-btn").forEach(btn => {
@@ -706,6 +732,7 @@ function updateHud() {
 
   if (!isAnimatingPoints) updateDesktopHud();
   checkAchievements();
+  updateRewardsBadge();
 }
 
 /* ---------- MISSION RENDERER ---------- */
@@ -743,6 +770,7 @@ function renderMissions(el) {
     }
 
     const heatPreview = realHeatGain(m.difficulty);
+    const timeStr = formatTime(m.timeLimit || 120);
 
     card.innerHTML = `
       <div class="card-title">
@@ -756,6 +784,7 @@ function renderMissions(el) {
         <span class="tag">+${realXpGain(m.rewardXp)} XP</span>
         <span class="tag">⚡ ~${estimatedEnergy(m)}</span>
         <span class="tag red">🔥 +${heatPreview}</span>
+        <span class="tag">⏱ ${timeStr}</span>
         <span class="tag dim">DIFF ${m.difficulty}</span>
       </div>`;
     if (!locked) card.addEventListener("click", () => { AudioSys.click(); openScenario(m, false); });
@@ -788,6 +817,8 @@ function renderStory(el) {
     else if (!levelOK) { status = `<span class="tag red">Lv.${s.unlockLevel}</span>`; msg = `Reach level ${s.unlockLevel} to unlock.`; }
     else { status = '<span class="tag gold">NEW</span>'; msg = "Tap to read and begin."; }
 
+    const timeStr = formatTime(s.timeLimit || 130);
+
     card.innerHTML = `
       <div class="card-title">
         <span>${escapeHtml(s.title)}</span>
@@ -798,6 +829,7 @@ function renderStory(el) {
         <span class="tag gold">◈ ${s.rewardPoints}</span>
         <span class="tag">+${realXpGain(s.rewardXp)} XP</span>
         <span class="tag">⚡ ~${estimatedEnergy(s)}</span>
+        <span class="tag">⏱ ${timeStr}</span>
       </div>`;
 
     if (!locked) {
@@ -822,25 +854,26 @@ function openStoryReview(s) {
   document.getElementById("story-close").addEventListener("click", () => modal.classList.add("hidden"));
 }
 
-/* ---------- COMMANDS TAB ---------- */
+/* ---------- COMMANDS TAB (all unlocked) ---------- */
 function renderCommands(el) {
   const intro = document.createElement("div");
   intro.className = "card";
   intro.innerHTML = `
     <div class="card-title">// COMMAND LIST</div>
-    <div class="card-sub">Regular commands unlock with level. STORY commands only work inside chapters.</div>`;
+    <div class="card-sub">All commands are unlocked from the start. STORY commands only work inside chapters.</div>`;
   el.appendChild(intro);
 
   GAME_DATA.commands.forEach(c => {
-    const unlocked = STATE.level >= c.unlockLevel;
     const usage = c.takesArg ? ` <${c.argName}>` : "";
     const card = document.createElement("div");
-    card.className = "card" + (!unlocked && !c.storyOnly ? " locked" : "");
+    card.className = "card";
 
     let status;
-    if (c.storyOnly) status = '<span class="tag" style="color:var(--yellow);border-color:rgba(255,204,68,.35)">STORY</span>';
-    else if (unlocked) status = '<span class="tag">READY</span>';
-    else status = `<span class="tag red">Lv.${c.unlockLevel}</span>`;
+    if (c.storyOnly) {
+      status = '<span class="tag" style="color:var(--yellow);border-color:rgba(255,204,68,.35)">STORY</span>';
+    } else {
+      status = '<span class="tag">READY</span>';
+    }
 
     card.innerHTML = `
       <div class="card-title">
@@ -906,6 +939,7 @@ function renderRewards(el) {
       <span class="tag gold">◈ ${dc.rewardPoints}</span>
       <span class="tag">+${realXpGain(dc.rewardXp)} XP</span>
       <span class="tag">⚡ ~${estimatedEnergy(dc)}</span>
+      <span class="tag">⏱ ${formatTime(dc.timeLimit)}</span>
       <span class="tag red">DIFF ${dc.difficulty}</span>
     </div>
     ${dcDone ? "" : `<button class="btn primary" type="button" style="margin-top:.5rem;align-self:flex-start">TAKE THE JOB</button>`}`;
@@ -1013,6 +1047,70 @@ let currentMission = null;
 let currentTerminal = null;
 let cmdHistory = [];
 let historyIndex = -1;
+let missionEnding = false;
+
+/* Timer state */
+let missionTimer = null;
+let missionTimeLeft = 0;
+let missionTimeTotal = 0;
+let missionTimerPaused = false;
+let lastTickTime = 0;
+
+function startMissionTimer(seconds) {
+  stopMissionTimer();
+  missionTimeTotal = Math.max(1, seconds);
+  missionTimeLeft = missionTimeTotal;
+  lastTickTime = Date.now();
+  missionTimerPaused = false;
+  updateTimerDisplay();
+  missionTimer = setInterval(timerTick, 100);
+}
+
+function stopMissionTimer() {
+  if (missionTimer) {
+    clearInterval(missionTimer);
+    missionTimer = null;
+  }
+}
+
+function timerTick() {
+  if (missionTimerPaused) return;
+  const now = Date.now();
+  const delta = (now - lastTickTime) / 1000;
+  lastTickTime = now;
+  missionTimeLeft = Math.max(0, missionTimeLeft - delta);
+  updateTimerDisplay();
+  if (missionTimeLeft <= 0 && !missionEnding) {
+    stopMissionTimer();
+    failScenario("timeout");
+  }
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById("mission-timer");
+  if (!el) return;
+  const sec = Math.ceil(missionTimeLeft);
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  const textEl = el.querySelector(".timer-text");
+  const fillEl = el.querySelector(".timer-fill");
+  if (textEl) textEl.textContent = `${m}:${String(s).padStart(2, "0")}`;
+  if (fillEl) {
+    const pct = missionTimeLeft / missionTimeTotal;
+    fillEl.style.width = (pct * 100) + "%";
+    el.classList.toggle("low", pct < 0.25);
+    el.classList.toggle("critical", pct < 0.10);
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    missionTimerPaused = true;
+  } else {
+    lastTickTime = Date.now();
+    missionTimerPaused = false;
+  }
+});
 
 function openScenario(s, isStory) {
   currentMission = { ...s, isStory: !!isStory };
@@ -1038,6 +1136,7 @@ function renderBrief() {
     : "";
 
   const heatPreview = realHeatGain(m.difficulty);
+  const timeStr = formatTime(m.timeLimit || 120);
 
   body.innerHTML = `
     <h2>${escapeHtml(m.title)}</h2>
@@ -1050,6 +1149,7 @@ function renderBrief() {
       <span class="tag">+${realXpGain(m.rewardXp)} XP</span>
       <span class="tag">⚡ ~${estimatedEnergy(m)}</span>
       <span class="tag red">🔥 +${heatPreview}</span>
+      <span class="tag">⏱ ${timeStr}</span>
     </div>
     <p>${escapeHtml(m.brief)}</p>
     <p style="margin-top:.5rem;color:var(--green-dim)">
@@ -1058,6 +1158,9 @@ function renderBrief() {
     <div style="margin-top:.85rem;padding:.75rem;border:1px solid var(--green-dim);border-radius:4px;background:rgba(34,255,136,.04)">
       <div style="color:var(--green);font-size:.75rem;letter-spacing:.1em;margin-bottom:.5rem">// STEPS</div>
       <ol style="padding-left:1.2rem;color:var(--text);font-size:.8rem;line-height:1.5">${stepsHtml}</ol>
+    </div>
+    <div style="margin-top:.75rem;font-size:.75rem;color:var(--yellow)">
+      ⏱ You have ${timeStr} once you launch. Hit zero and you're locked out.
     </div>
     <div id="help-box" class="card-sub" style="margin-top:.75rem"></div>
     <div style="display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap">
@@ -1101,14 +1204,21 @@ function launchScenario() {
   };
   cmdHistory = [];
   historyIndex = -1;
+  missionEnding = false;
   renderTerminal();
+  startMissionTimer(currentMission.timeLimit || 120);
 }
 
 function renderTerminal() {
   const m = currentMission;
   const body = document.getElementById("mission-body");
+  const timeStr = formatTime(m.timeLimit || 120);
   body.innerHTML = `
     <h2>${escapeHtml(m.title)} — LIVE</h2>
+    <div id="mission-timer" class="mission-timer">
+      <div class="timer-bar"><div class="timer-fill"></div></div>
+      <span class="timer-text">${timeStr}</span>
+    </div>
     <div class="card-sub" style="margin-bottom:.5rem">
       type <code style="color:var(--green)">help</code> for commands · <code style="color:var(--green)">hint</code> for next step
     </div>
@@ -1132,6 +1242,7 @@ function renderTerminal() {
   term.addEventListener("click", () => input.focus());
   termLog(term, `> session established`, "dim");
   termLog(term, `> target: ${m.targetHint}`, "dim");
+  termLog(term, `> time limit: ${timeStr}`, "dim");
   termLog(term, `> type \`hint\` if you're stuck`, "dim");
 
   form.addEventListener("submit", (e) => {
@@ -1208,10 +1319,6 @@ function executeCommand(raw, term) {
     return;
   }
 
-  if (STATE.level < cmdDef.unlockLevel) {
-    AudioSys.fail();
-    termLog(term, `  command locked — requires Lv.${cmdDef.unlockLevel}`, "err"); return;
-  }
   if (cmdDef.takesArg && !arg) {
     AudioSys.fail();
     termLog(term, `  usage: ${cmd} <${cmdDef.argName}>`, "err"); return;
@@ -1345,10 +1452,8 @@ function doHelp(term) {
   termLog(term, "  available commands:", "dim");
   GAME_DATA.commands.forEach(c => {
     if (c.storyOnly && !currentMission?.isStory) return;
-    const unlocked = STATE.level >= c.unlockLevel || c.storyOnly;
     const usage = c.takesArg ? ` <${c.argName}>` : "";
-    if (unlocked) termLog(term, `    ${c.id}${usage} — ${c.desc}`, "");
-    else termLog(term, `    ${c.id}${usage} — locked (Lv.${c.unlockLevel})`, "dim");
+    termLog(term, `    ${c.id}${usage} — ${c.desc}`, "");
   });
   termLog(term, "    hint / ls / clear / whoami — built-in", "dim");
 }
@@ -1372,7 +1477,67 @@ function checkScenarioComplete() {
   if (allDone) setTimeout(finishScenario, 500);
 }
 
+function failScenario(reason) {
+  if (missionEnding) return;
+  missionEnding = true;
+  stopMissionTimer();
+  const m = currentMission;
+  if (!m) return;
+
+  const heatGain = Math.round(realHeatGain(m.difficulty) * 0.5);
+  STATE.heat = Math.min(100, STATE.heat + heatGain);
+  STATE.lastHeatAt = Date.now();
+  saveState();
+
+  const busted = checkBusted();
+  updateHud();
+
+  const body = document.getElementById("mission-body");
+
+  let bustedHtml = "";
+  if (busted) {
+    bustedHtml = `
+      <div style="border:1px solid var(--red);border-radius:4px;padding:.75rem;background:rgba(255,68,85,.08);margin-bottom:.75rem">
+        <div style="color:var(--red);font-size:.7rem;letter-spacing:.1em;margin-bottom:.4rem">// ALSO BUSTED</div>
+        <div class="card-meta" style="flex-wrap:wrap">
+          <span class="tag red">-${busted.xpLoss} XP</span>
+          <span class="tag red">-${busted.ptsLoss} ◈</span>
+          <span class="tag dim">heat reset to ${GAME_DATA.bustHeatReset}</span>
+        </div>
+      </div>`;
+  }
+
+  body.innerHTML = `
+    <h2 style="text-align:center;color:var(--red);font-size:1.3rem">⚠ ACCESS DENIED ⚠</h2>
+    <div style="text-align:center;font-size:3rem;margin:.75rem 0;animation:pulse-red 1s infinite">🔒</div>
+    <p style="text-align:center;color:var(--red);font-size:.9rem;margin-bottom:.5rem">
+      Your IP has been detected. You've been logged out of the server.
+    </p>
+    <p style="text-align:center;color:var(--muted);font-size:.82rem;margin-bottom:1rem">
+      Mission failed. No rewards.
+    </p>
+    <div class="card-meta" style="justify-content:center;margin-bottom:.75rem">
+      <span class="tag red">🔥 +${heatGain} HEAT</span>
+      <span class="tag dim">attempt traced</span>
+    </div>
+    ${bustedHtml}
+    <button id="btn-fail-close" class="btn primary" type="button" style="width:100%">ACCEPT</button>`;
+
+  AudioSys.fail();
+  setTimeout(() => AudioSys.fail(), 350);
+  setTimeout(() => AudioSys.fail(), 700);
+  document.body.classList.add("busted-shake");
+  setTimeout(() => document.body.classList.remove("busted-shake"), 700);
+
+  document.getElementById("btn-fail-close").addEventListener("click", closeMission);
+  toast("Mission failed — IP detected", 3500);
+}
+
 function finishScenario() {
+  if (missionEnding) return;
+  missionEnding = true;
+  stopMissionTimer();
+
   const m = currentMission;
   const isStory = m.isStory;
 
@@ -1491,6 +1656,8 @@ function showBustedScreen(m, pointsGained, xpGained, heatGain, busted, isStory) 
 }
 
 function closeMission() {
+  stopMissionTimer();
+  missionEnding = false;
   document.getElementById("mission-modal").classList.add("hidden");
   currentMission = null;
   currentTerminal = null;
