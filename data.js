@@ -18,6 +18,7 @@ const GAME_DATA = {
     "Heat cools at 1 per 5 minutes when you're not hacking.",
     "Hit 100 heat and you get busted. Lose XP and points.",
     "Energy refills 50/hour or 150 ◈ for instant full.",
+    "Every mission has a countdown. Hit zero and you're locked out.",
     "The Black Market sells permanent tools. VPN cuts heat gain by 25%.",
     "Type `matrix` in any terminal. It doesn't help. It's just cool.",
     "A Burner Laptop cuts energy cost by 15%. Worth every point.",
@@ -25,6 +26,7 @@ const GAME_DATA = {
     "Botnet boosts mission XP by 25%. The machines work for you.",
     "Story chapters unlock at Lv.1, 3, 5, 6, 7. Finish one to open the next.",
     "Daily challenge pays triple. Rotates at midnight.",
+    "All commands are unlocked. Learn them all early.",
   ],
 
   energy: { max: 100, regenPerHour: 50 },
@@ -54,8 +56,9 @@ const GAME_DATA = {
 "2. Every job burns heat. Heat cools at 1 per 5 min when idle.\n\n" +
 "3. Hit 100 heat → BUSTED. Lose 50% XP, 25% points.\n\n" +
 "4. Missions unlock in order. Finish one to open the next.\n\n" +
-"5. Four missions ≈ one level. XP bar is under heat.\n\n" +
-"6. Stuck? Type `hint`. Two free per scenario, then 5 ◈ each.\n\n" +
+"5. Every mission has a countdown timer. Hit zero → mission failed, no rewards.\n\n" +
+"6. All commands are unlocked. Learn them all from the start.\n\n" +
+"7. Stuck? Type `hint`. Two free per scenario, then 5 ◈ each.\n\n" +
 "I'll be watching.\n\n— anonymous",
       unread: true,
     },
@@ -67,12 +70,11 @@ const GAME_DATA = {
       unread: false,
     },
     {
-      id: "announce", from: "The Network", subject: "Announcement — market open",
+      id: "announce", from: "The Network", subject: "Announcement — timer live",
       body:
-"Field update.\n\nSixteen jobs on the board now. Four tiers.\n\n" +
-"The Black Market is live on your desktop. Four tools. Buy once, use forever.\n\n" +
-"VPN cuts heat gain. Burner Laptop cuts energy cost. Safe House doubles cooldown. Botnet boosts XP.\n\n" +
-"Costs are real. Save up.\n\nYour rank is being watched.",
+"Field update.\n\nEvery mission now runs on a countdown. You know the time before you launch.\n\n" +
+"Get in. Get out. Don't be slow.\n\n" +
+"Your rank is being watched.",
       unread: false,
     },
   ],
@@ -80,6 +82,8 @@ const GAME_DATA = {
   tutorialTour: [
     { target: '[data-app="mail"]', text: "HackMyMail — your inbox. Read this first. It explains the rules.", place: "right" },
     { target: '[data-app="linus"]', text: "HackMyLinus is your terminal. Authenticate, then pick a mission or story chapter.", place: "right" },
+    { target: '[data-app="market"]', text: "Black Market — spend points on permanent tools. VPN cuts heat. Safe House doubles cooldown. Buy once, use forever.", place: "right" },
+    { target: '[data-app="credits"]', text: "Credits — who built this. It's short.", place: "right" },
     { target: '[data-app="settings"]', text: "Settings — music, sound, your operator name, and wipe.", place: "right" },
     { target: "#desktop-points", text: "Your points (◈). Earn from missions, stories, dailies, quests.", place: "bottom" },
     { target: "#desktop-clock", text: "Local time. Energy refills 50/hour. Heat cools 12/hour when idle.", place: "bottom" },
@@ -87,40 +91,15 @@ const GAME_DATA = {
 
   /* ---- Black Market tools ---- */
   tools: [
-    {
-      id: "vpn",
-      name: "VPN CHAIN",
-      desc: "Triple-hop proxy. Every mission gains 25% less heat.",
-      cost: 200,
-      effect: "🔥 Heat gain -25%",
-    },
-    {
-      id: "burner",
-      name: "BURNER LAPTOP",
-      desc: "Untraceable hardware. Cuts command energy cost by 15%.",
-      cost: 300,
-      effect: "⚡ Energy cost -15%",
-    },
-    {
-      id: "safehouse",
-      name: "SAFE HOUSE",
-      desc: "Off-grid location. Heat cools twice as fast.",
-      cost: 450,
-      effect: "❄ Heat cooldown ×2",
-    },
-    {
-      id: "botnet",
-      name: "BOTNET",
-      desc: "Compromised machines do the heavy lifting. +25% mission XP.",
-      cost: 600,
-      effect: "📈 XP +25%",
-    },
+    { id: "vpn", name: "VPN CHAIN", desc: "Triple-hop proxy. Every mission gains 25% less heat.", cost: 200, effect: "🔥 Heat gain -25%" },
+    { id: "burner", name: "BURNER LAPTOP", desc: "Untraceable hardware. Cuts command energy cost by 15%.", cost: 300, effect: "⚡ Energy cost -15%" },
+    { id: "safehouse", name: "SAFE HOUSE", desc: "Off-grid location. Heat cools twice as fast.", cost: 450, effect: "❄ Heat cooldown ×2" },
+    { id: "botnet", name: "BOTNET", desc: "Compromised machines do the heavy lifting. +25% mission XP.", cost: 600, effect: "📈 XP +25%" },
   ],
 
-  /* ---- Credits ---- */
   credits: {
-    version: "v1.0.0 // ",
-    developers: "Built and Developed by InnovaFix Studio.\n// Taliat Ibrahim sends his regard \n// Contact us @ taliatibrahim457@gmail.com",
+    version: "v1.0.0 // built during a hackathon",
+    developers: "Built by an anonymous developer.\n// edit this in data.js → credits.developers",
     specialThanks: "every hacker who ever typed `matrix` in a terminal.",
     disclaimer: "This is a game. No real systems were harmed.\nDon't actually hack people. The heat isn't worth it.",
     footer: [
@@ -131,25 +110,25 @@ const GAME_DATA = {
   },
 
   commands: [
-    { id: "search",  unlockLevel: 1, energy: 3,  takesArg: true,  argName: "keyword", desc: "Search for a target by keyword." },
-    { id: "scan",    unlockLevel: 1, energy: 6,  takesArg: true,  argName: "ip",      desc: "Probe a target IP for open ports." },
-    { id: "connect", unlockLevel: 1, energy: 8,  takesArg: true,  argName: "ip",      desc: "Open a session to a target IP." },
-    { id: "crack",   unlockLevel: 1, energy: 12, takesArg: false,                     desc: "Brute-force a hash on the active session." },
-    { id: "exit",    unlockLevel: 1, energy: 0,  takesArg: false,                     desc: "Cleanly terminate the active session." },
-    { id: "spoof",   unlockLevel: 2, energy: 9,  takesArg: false,                     desc: "Mask your origin." },
-    { id: "exploit", unlockLevel: 2, energy: 14, takesArg: false,                     desc: "Trigger a known vulnerability on the session." },
-    { id: "proxy",   unlockLevel: 3, energy: 15, takesArg: false,                     desc: "Route traffic through relays." },
-    { id: "wipe",    unlockLevel: 3, energy: 6,  takesArg: false,                     desc: "Erase forensic traces." },
-    { id: "inject",  unlockLevel: 4, energy: 18, takesArg: false,                     desc: "Inject a payload into the session." },
-    { id: "zero",    unlockLevel: 4, energy: 22, takesArg: false,                     desc: "Deploy a zero-day exploit." },
-    { id: "read",    unlockLevel: 1, energy: 4,  takesArg: false, storyOnly: true,    desc: "Read a file or message on the active session." },
-    { id: "decrypt", unlockLevel: 1, energy: 12, takesArg: false, storyOnly: true,    desc: "Decrypt a locked file on the active session." },
-    { id: "accept",  unlockLevel: 1, energy: 3,  takesArg: false, storyOnly: true,    desc: "Accept a job or offer on the active session." },
+    { id: "search",  energy: 3,  takesArg: true,  argName: "keyword", desc: "Search for a target by keyword." },
+    { id: "scan",    energy: 6,  takesArg: true,  argName: "ip",      desc: "Probe a target IP for open ports." },
+    { id: "connect", energy: 8,  takesArg: true,  argName: "ip",      desc: "Open a session to a target IP." },
+    { id: "crack",   energy: 12, takesArg: false,                     desc: "Brute-force a hash on the active session." },
+    { id: "exit",    energy: 0,  takesArg: false,                     desc: "Cleanly terminate the active session." },
+    { id: "spoof",   energy: 9,  takesArg: false,                     desc: "Mask your origin." },
+    { id: "exploit", energy: 14, takesArg: false,                     desc: "Trigger a known vulnerability on the session." },
+    { id: "proxy",   energy: 15, takesArg: false,                     desc: "Route traffic through relays." },
+    { id: "wipe",    energy: 6,  takesArg: false,                     desc: "Erase forensic traces." },
+    { id: "inject",  energy: 18, takesArg: false,                     desc: "Inject a payload into the session." },
+    { id: "zero",    energy: 22, takesArg: false,                     desc: "Deploy a zero-day exploit." },
+    { id: "read",    energy: 4,  takesArg: false, storyOnly: true,    desc: "Read a file or message on the active session." },
+    { id: "decrypt", energy: 12, takesArg: false, storyOnly: true,    desc: "Decrypt a locked file on the active session." },
+    { id: "accept",  energy: 3,  takesArg: false, storyOnly: true,    desc: "Accept a job or offer on the active session." },
   ],
 
   missions: [
     { id: "m1", title: "First Ping", client: "an0n_mouse",
-      difficulty: 1, levelReq: 1, rewardPoints: 10, rewardXp: 100,
+      difficulty: 1, levelReq: 1, rewardPoints: 10, rewardXp: 100, timeLimit: 90,
       brief: "Coffee shop router. Port scan and a peek. In and out.",
       objective: "Find the café's router, scan it, connect, exit.",
       targetHint: "The café down the street just rolled out new WiFi.",
@@ -164,7 +143,7 @@ const GAME_DATA = {
       ],
       help: "Try `search coffee`, then `scan <ip>`, `connect <ip>`, `exit`." },
     { id: "m2", title: "Locked Out", client: "v0id",
-      difficulty: 1, levelReq: 1, rewardPoints: 15, rewardXp: 110,
+      difficulty: 1, levelReq: 1, rewardPoints: 15, rewardXp: 110, timeLimit: 110,
       brief: "Forum admin forgot his password. He also has a weak one.",
       objective: "Find the forum, scan, connect, crack, exit.",
       targetHint: "Small forum called grayline.net.",
@@ -180,7 +159,7 @@ const GAME_DATA = {
       ],
       help: "Search `grayline`. Scan, connect, `crack`, exit." },
     { id: "m3", title: "Silent Entry", client: "NullByte",
-      difficulty: 2, levelReq: 1, rewardPoints: 20, rewardXp: 120,
+      difficulty: 2, levelReq: 1, rewardPoints: 20, rewardXp: 120, timeLimit: 110,
       brief: "Corp intranet. Old door patched. Find a new one.",
       objective: "Find the intranet, scan, connect, exploit, exit.",
       targetHint: "Helix Dynamics intranet.",
@@ -196,7 +175,7 @@ const GAME_DATA = {
       ],
       help: "Search `helix`. Scan, connect, `exploit`, exit." },
     { id: "m4", title: "Ghost Protocol", client: "Mira",
-      difficulty: 2, levelReq: 1, rewardPoints: 25, rewardXp: 130,
+      difficulty: 2, levelReq: 1, rewardPoints: 25, rewardXp: 130, timeLimit: 150,
       brief: "This one traces fast. Cover your tracks or don't come back.",
       objective: "Search, spoof, scan, connect, exploit, wipe, exit.",
       targetHint: "A private server. Nobody's supposed to know it exists.",
@@ -214,7 +193,7 @@ const GAME_DATA = {
       ],
       help: "Search `vault`. `spoof` first, then scan, connect, exploit, wipe, exit." },
     { id: "m5", title: "The Inside Job", client: "Ghost",
-      difficulty: 3, levelReq: 2, rewardPoints: 30, rewardXp: 140,
+      difficulty: 3, levelReq: 2, rewardPoints: 30, rewardXp: 140, timeLimit: 150,
       brief: "Internal memo. Don't ask why. Don't leave evidence.",
       objective: "Search, proxy, scan, connect, crack, wipe, exit.",
       targetHint: "Internal mail at Vector Systems.",
@@ -232,7 +211,7 @@ const GAME_DATA = {
       ],
       help: "Search `vector`. `proxy` first, then scan, connect, crack, wipe, exit." },
     { id: "m6", title: "Burn Notice", client: "Redline",
-      difficulty: 3, levelReq: 2, rewardPoints: 35, rewardXp: 150,
+      difficulty: 3, levelReq: 2, rewardPoints: 35, rewardXp: 150, timeLimit: 150,
       brief: "A server the client wants dead. Doesn't need to come back.",
       objective: "Search, scan, connect, exploit, inject, wipe, exit.",
       targetHint: "Outsourced payroll box for a mid-size firm.",
@@ -250,7 +229,7 @@ const GAME_DATA = {
       ],
       help: "Search `payroll`. Scan, connect, exploit, inject, wipe, exit." },
     { id: "m7", title: "Cold Storage", client: "Frostbite",
-      difficulty: 3, levelReq: 2, rewardPoints: 40, rewardXp: 160,
+      difficulty: 3, levelReq: 2, rewardPoints: 40, rewardXp: 160, timeLimit: 150,
       brief: "Cold-chain logistics. Trucks with servers on them. Easy in.",
       objective: "Search, spoof, scan, connect, crack, wipe, exit.",
       targetHint: "A refrigerated logistics network on the east side.",
@@ -268,7 +247,7 @@ const GAME_DATA = {
       ],
       help: "Search `cold`. Spoof, scan, connect, crack, wipe, exit." },
     { id: "m8", title: "Honeypot", client: "Mira",
-      difficulty: 3, levelReq: 2, rewardPoints: 45, rewardXp: 170,
+      difficulty: 3, levelReq: 2, rewardPoints: 45, rewardXp: 170, timeLimit: 170,
       brief: "It looks too easy. It probably is. Scan carefully.",
       objective: "Search, proxy, spoof, scan, connect, exploit, wipe, exit.",
       targetHint: "A server that popped up overnight. Suspiciously clean.",
@@ -287,7 +266,7 @@ const GAME_DATA = {
       ],
       help: "Search `honeypot`. Proxy, spoof, scan, connect, exploit, wipe, exit." },
     { id: "m9", title: "The Auditor", client: "Ghost",
-      difficulty: 4, levelReq: 3, rewardPoints: 50, rewardXp: 180,
+      difficulty: 4, levelReq: 3, rewardPoints: 50, rewardXp: 180, timeLimit: 155,
       brief: "Accounting firm. The books are cleaner than the company.",
       objective: "Search, proxy, scan, connect, crack, wipe, exit.",
       targetHint: "An accounting firm with a bad habit of loose auth.",
@@ -305,7 +284,7 @@ const GAME_DATA = {
       ],
       help: "Search `audit`. Proxy, scan, connect, crack, wipe, exit." },
     { id: "m10", title: "Data Broker", client: "NullByte",
-      difficulty: 4, levelReq: 3, rewardPoints: 55, rewardXp: 190,
+      difficulty: 4, levelReq: 3, rewardPoints: 55, rewardXp: 190, timeLimit: 190,
       brief: "A broker sells everything. You're going to buy back a little.",
       objective: "Search, proxy, spoof, scan, connect, exploit, inject, wipe, exit.",
       targetHint: "A data broker with a surprisingly exposed backend.",
@@ -325,7 +304,7 @@ const GAME_DATA = {
       ],
       help: "Search `broker`. Proxy, spoof, scan, connect, exploit, inject, wipe, exit." },
     { id: "m11", title: "The Whistle", client: "anon_journalist",
-      difficulty: 4, levelReq: 3, rewardPoints: 60, rewardXp: 200,
+      difficulty: 4, levelReq: 3, rewardPoints: 60, rewardXp: 200, timeLimit: 175,
       brief: "A journalist has evidence. The people she's exposing want it back.",
       objective: "Search, proxy, spoof, scan, connect, crack, wipe, exit.",
       targetHint: "A secure drop server for an investigative journalist.",
@@ -344,7 +323,7 @@ const GAME_DATA = {
       ],
       help: "Search `whistle`. Proxy, spoof, scan, connect, crack, wipe, exit." },
     { id: "m12", title: "Red Cell", client: "Mr_Glass",
-      difficulty: 4, levelReq: 3, rewardPoints: 70, rewardXp: 210,
+      difficulty: 4, levelReq: 3, rewardPoints: 70, rewardXp: 210, timeLimit: 195,
       brief: "A pentest firm. They think they're the hunters.",
       objective: "Search, proxy, spoof, scan, connect, exploit, inject, wipe, exit.",
       targetHint: "A red-team firm that hardens other networks for a living.",
@@ -364,7 +343,7 @@ const GAME_DATA = {
       ],
       help: "Search `pentest`. Proxy, spoof, scan, connect, exploit, inject, wipe, exit." },
     { id: "m13", title: "Zero Day", client: "Cipher",
-      difficulty: 5, levelReq: 4, rewardPoints: 80, rewardXp: 220,
+      difficulty: 5, levelReq: 4, rewardPoints: 80, rewardXp: 220, timeLimit: 160,
       brief: "Nothing works on this box. Use the one nobody knows about.",
       objective: "Search, proxy, scan, connect, zero, wipe, exit.",
       targetHint: "A hardened research server. Unpatched only against unknown bugs.",
@@ -382,7 +361,7 @@ const GAME_DATA = {
       ],
       help: "Search `lab`. Proxy, scan, connect, `zero`, wipe, exit." },
     { id: "m14", title: "Blackout", client: "Mr_Glass",
-      difficulty: 5, levelReq: 4, rewardPoints: 90, rewardXp: 230,
+      difficulty: 5, levelReq: 4, rewardPoints: 90, rewardXp: 230, timeLimit: 200,
       brief: "Full grid. Leave nothing behind. No trace, no name, no ghost.",
       objective: "Search, proxy, spoof, scan, connect, zero, inject, wipe, exit.",
       targetHint: "The grid control server. The one they don't talk about.",
@@ -402,7 +381,7 @@ const GAME_DATA = {
       ],
       help: "Search `grid`. Proxy, spoof, scan, connect, zero, inject, wipe, exit." },
     { id: "m15", title: "The Ledger", client: "Cipher",
-      difficulty: 5, levelReq: 4, rewardPoints: 100, rewardXp: 240,
+      difficulty: 5, levelReq: 4, rewardPoints: 100, rewardXp: 240, timeLimit: 215,
       brief: "Crypto exchange. Hot wallets. Cold wallets. Do the math.",
       objective: "Search, proxy, spoof, scan, connect, exploit, crack, inject, wipe, exit.",
       targetHint: "A crypto exchange that forgot to harden its internal ledger.",
@@ -423,7 +402,7 @@ const GAME_DATA = {
       ],
       help: "Search `crypto`. Proxy, spoof, scan, connect, exploit, crack, inject, wipe, exit." },
     { id: "m16", title: "Last Call", client: "Mr_Glass",
-      difficulty: 5, levelReq: 4, rewardPoints: 120, rewardXp: 250,
+      difficulty: 5, levelReq: 4, rewardPoints: 120, rewardXp: 250, timeLimit: 220,
       brief: "One more. Then you're out. Or you're dead.",
       objective: "Search, proxy, spoof, scan, connect, zero, inject, crack, wipe, exit.",
       targetHint: "A private grid endpoint. Mr_Glass is personally involved.",
@@ -448,7 +427,7 @@ const GAME_DATA = {
   stories: [
     { id: "s1", title: "Chapter 1: The Debt",
       unlockLevel: 1, requiresStory: null,
-      rewardPoints: 50, rewardXp: 200,
+      rewardPoints: 50, rewardXp: 200, timeLimit: 130,
       brief: "Your bank's portal. You need to know exactly how bad it is.",
       body:
 "Three days. That's how long the bank gave you.\n\n" +
@@ -471,7 +450,7 @@ const GAME_DATA = {
       help: "Search `bank`. Scan, connect, `read`, exit." },
     { id: "s2", title: "Chapter 2: The Offer",
       unlockLevel: 3, requiresStory: "s1",
-      rewardPoints: 80, rewardXp: 300,
+      rewardPoints: 80, rewardXp: 300, timeLimit: 155,
       brief: "an0n_mouse left a dead drop on an anonymous server.",
       body:
 "A message appeared in an old forum you used to post on. No name. No avatar. Just a handle: an0n_mouse.\n\n" +
@@ -494,7 +473,7 @@ const GAME_DATA = {
       help: "Search `drop`. Scan, connect, `read`, `accept`, exit." },
     { id: "s3", title: "Chapter 3: The Handler",
       unlockLevel: 5, requiresStory: "s2",
-      rewardPoints: 120, rewardXp: 400,
+      rewardPoints: 120, rewardXp: 400, timeLimit: 160,
       brief: "Mira knows too much. You need to know how.",
       body:
 "Her name is Mira. She knows your address. Your sister's name. The coffee shop you go to on Thursdays.\n\n" +
@@ -518,7 +497,7 @@ const GAME_DATA = {
       help: "Search `mira`. Scan, connect, `decrypt`, `read`, exit." },
     { id: "s4", title: "Chapter 4: The Trace",
       unlockLevel: 6, requiresStory: "s3",
-      rewardPoints: 180, rewardXp: 500,
+      rewardPoints: 180, rewardXp: 500, timeLimit: 185,
       brief: "The police have a file on you. Read it. Then erase it.",
       body:
 "A police cruiser has been parked outside your apartment for two nights.\n\n" +
@@ -542,7 +521,7 @@ const GAME_DATA = {
       help: "Search `isp`. Scan, connect, `decrypt`, `read`, `wipe`, exit." },
     { id: "s5", title: "Chapter 5: The Choice",
       unlockLevel: 7, requiresStory: "s4",
-      rewardPoints: 300, rewardXp: 600,
+      rewardPoints: 300, rewardXp: 600, timeLimit: 235,
       brief: "The final job. Mr_Glass. The grid. Everything led here.",
       body:
 "The job pays enough to clear the debt and disappear.\n\n" +
@@ -613,7 +592,7 @@ const GAME_DATA = {
     "rm -rf ~":        "you'd miss it.",
     "cat /etc/passwd": "root:x:0:0:root:/root:/bin/bash\nuser:x:1000:1000:you:/home/you:/bin/bash\nanon:x:9999:9999:???",
     "cat /etc/shadow": "permission denied. obviously.",
-    ping:              "usage: ping <host>  maybe don't.",
+    ping:              "usage: ping <host> maybe don't.",
     "ping google.com": "PING google.com (142.250.185.78): 56 data bytes\n64 bytes: icmp_seq=0 ttl=117 time=12.4 ms\n64 bytes: icmp_seq=1 ttl=117 time=14.1 ms",
     "whoami --real":   "redacted. but you know.",
     hack:              "you're already hacking.",
@@ -625,6 +604,6 @@ const GAME_DATA = {
     history:           "that's not how this works.",
     helpme:            "that's `hint`, not helpme. but nice try.",
     coffee:            "you're not the café. go do the mission.",
-    credits:           "HackMyLife. InnovaFix studio...We're watching",
+    credits:           "HackMyLife. a Taliat Ibrahim Production.",
   },
 };
