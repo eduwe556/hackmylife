@@ -13,11 +13,11 @@ const GAME_DATA = {
   tips: [
     "Every job burns heat. Cross a notch and the cops notice.",
     "Wipe your logs before you exit. Untraced actions cost less.",
-    "Missions unlock in order — finish one to open the next.",
+    "Missions unlock in order, finish one to open the next.",
     "Points (◈) buy hints. Two free per scenario, then 5 ◈ each.",
     "Heat cools at 1 per 5 minutes when you're not hacking.",
     "Hit 100 heat and you get busted. Lose XP and points.",
-    "Energy refills 50/hour — or 150 ◈ for instant full.",
+    "Energy refills 50/hour or 150 ◈ for instant full.",
     "Every mission has a countdown. Hit zero and you're locked out.",
     "The Black Market sells permanent tools. VPN cuts heat gain by 25%.",
     "Type `matrix` in any terminal. It doesn't help. It's just cool.",
@@ -97,8 +97,8 @@ const GAME_DATA = {
   ],
 
   credits: {
-    version: "v1.0.0 // built during a hackathon",
-    developers: "Built by an anonymous developer.\n// edit this in data.js → credits.developers",
+    version: "v1.0.0 ",
+    developers: "Built by InnovaFix Studio.\n// A Taliat Ibrahim Production",
     specialThanks: "every hacker who ever typed `matrix` in a terminal.",
     disclaimer: "This is a game. No real systems were harmed.\nDon't actually hack people. The heat isn't worth it.",
     footer: [
@@ -603,6 +603,6 @@ const GAME_DATA = {
     history:           "that's not how this works.",
     helpme:            "that's `hint`, not helpme. but nice try.",
     coffee:            "you're not the café. go do the mission.",
-    credits:           "HackMyLife. built in a hackathon. no regrets.",
+    credits:           "HackMyLife. A Taliat Ibrahim Production.",
   },
 };
