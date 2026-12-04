@@ -603,6 +603,6 @@ const GAME_DATA = {
     history:           "that's not how this works.",
     helpme:            "that's `hint`, not helpme. but nice try.",
     coffee:            "you're not the café. go do the mission.",
-    credits:           "HackMyLife. A taliat Irahim production",
+    credits:           "HackMyLife. built in a hackathon. no regrets.",
   },
 };
