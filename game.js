@@ -398,8 +398,7 @@ function openApp(name) {
   document.getElementById("desktop").classList.add("hidden");
   win.classList.remove("hidden");
   body.innerHTML = "";
-
-  if (name === "mail") { title.textContent = "HackMyMail"; renderMailApp(body); }
+     if (name === "mail") { title.textContent = "HackMyMail"; renderMailApp(body); }
   else if (name === "linus") { title.textContent = "HackMyLinus"; renderLinusApp(body); }
   else if (name === "market") { title.textContent = "Black Market"; renderBlackMarket(body); }
   else if (name === "credits") { title.textContent = "Credits"; renderCredits(body); }
@@ -798,7 +797,7 @@ function renderMissions(el) {
         <span class="tag red">🔥 +${heatPreview}</span>
         <span class="tag">⏱ ${timeStr}</span>
         <span class="tag dim">DIFF ${m.difficulty}</span>
-      </div>`;
+              </div>`;
     if (!locked) card.addEventListener("click", () => { AudioSys.click(); openScenario(m, false); });
     el.appendChild(card);
   });
@@ -1068,7 +1067,12 @@ function createMissionTimerBox() {
   el.id = "mission-timer";
   el.className = "mission-timer";
   el.innerHTML = `<div class="timer-bar"><div class="timer-fill"></div></div><span class="timer-text">0:00</span>`;
-  document.body.appendChild(el);
+
+  // Keep the timer inside the active mission/story window so it is visible.
+  const host = document.getElementById("mission-body");
+  if (host) host.prepend(el);
+  else document.body.appendChild(el);
+
   return el;
 }
 
@@ -1193,7 +1197,7 @@ function renderBrief() {
       renderBrief();
     } else {
       AudioSys.fail();
-      toast("Not enough points");
+             toast("Not enough points");
     }
   });
 }
@@ -1592,8 +1596,7 @@ function finishScenario() {
 
   awardPoints(pointsGained);
   checkAchievements();
-
-  const busted = checkBusted();
+     const busted = checkBusted();
 
   if (busted) {
     showBustedScreen(m, pointsGained, xpGained, heatGain, busted, isStory);
