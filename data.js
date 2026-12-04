@@ -13,11 +13,11 @@ const GAME_DATA = {
   tips: [
     "Every job burns heat. Cross a notch and the cops notice.",
     "Wipe your logs before you exit. Untraced actions cost less.",
-    "Missions unlock in order, finish one to open the next.",
+    "Missions unlock in order — finish one to open the next.",
     "Points (◈) buy hints. Two free per scenario, then 5 ◈ each.",
     "Heat cools at 1 per 5 minutes when you're not hacking.",
     "Hit 100 heat and you get busted. Lose XP and points.",
-    "Energy refills 50/hour or 150 ◈ for instant full.",
+    "Energy refills 50/hour — or 150 ◈ for instant full.",
     "Every mission has a countdown. Hit zero and you're locked out.",
     "The Black Market sells permanent tools. VPN cuts heat gain by 25%.",
     "Type `matrix` in any terminal. It doesn't help. It's just cool.",
@@ -56,7 +56,7 @@ const GAME_DATA = {
 "2. Every job burns heat. Heat cools at 1 per 5 min when idle.\n\n" +
 "3. Hit 100 heat → BUSTED. Lose 50% XP, 25% points.\n\n" +
 "4. Missions unlock in order. Finish one to open the next.\n\n" +
-"5. Every mission has a countdown. Hit zero → locked out, no rewards.\n\n" +
+"5. Every mission has a countdown timer. Hit zero → mission failed, no rewards.\n\n" +
 "6. All commands are unlocked. Learn them all from the start.\n\n" +
 "7. Stuck? Type `hint`. Two free per scenario, then 5 ◈ each.\n\n" +
 "I'll be watching.\n\n— anonymous",
@@ -89,6 +89,7 @@ const GAME_DATA = {
     { target: "#desktop-clock", text: "Local time. Energy refills 50/hour. Heat cools 12/hour when idle.", place: "bottom" },
   ],
 
+  /* ---- Black Market tools ---- */
   tools: [
     { id: "vpn", name: "VPN CHAIN", desc: "Triple-hop proxy. Every mission gains 25% less heat.", cost: 200, effect: "🔥 Heat gain -25%" },
     { id: "burner", name: "BURNER LAPTOP", desc: "Untraceable hardware. Cuts command energy cost by 15%.", cost: 300, effect: "⚡ Energy cost -15%" },
@@ -97,8 +98,8 @@ const GAME_DATA = {
   ],
 
   credits: {
-    version: "v1.0.0 //",
-    developers: "Built by an anonymous developer.\n// contacts us @ taliatibrahim457@gmail.com",
+    version: "v1.0.0 // built during a hackathon",
+    developers: "Built by an anonymous developer.\n// edit this in data.js → credits.developers",
     specialThanks: "every hacker who ever typed `matrix` in a terminal.",
     disclaimer: "This is a game. No real systems were harmed.\nDon't actually hack people. The heat isn't worth it.",
     footer: [
@@ -127,7 +128,7 @@ const GAME_DATA = {
 
   missions: [
     { id: "m1", title: "First Ping", client: "an0n_mouse",
-      difficulty: 1, levelReq: 1, rewardPoints: 10, rewardXp: 100, timeLimit: 60,
+      difficulty: 1, levelReq: 1, rewardPoints: 10, rewardXp: 100, timeLimit: 90,
       brief: "Coffee shop router. Port scan and a peek. In and out.",
       objective: "Find the café's router, scan it, connect, exit.",
       targetHint: "The café down the street just rolled out new WiFi.",
@@ -142,7 +143,7 @@ const GAME_DATA = {
       ],
       help: "Try `search coffee`, then `scan <ip>`, `connect <ip>`, `exit`." },
     { id: "m2", title: "Locked Out", client: "v0id",
-      difficulty: 1, levelReq: 1, rewardPoints: 15, rewardXp: 110, timeLimit: 75,
+      difficulty: 1, levelReq: 1, rewardPoints: 15, rewardXp: 110, timeLimit: 110,
       brief: "Forum admin forgot his password. He also has a weak one.",
       objective: "Find the forum, scan, connect, crack, exit.",
       targetHint: "Small forum called grayline.net.",
@@ -158,7 +159,7 @@ const GAME_DATA = {
       ],
       help: "Search `grayline`. Scan, connect, `crack`, exit." },
     { id: "m3", title: "Silent Entry", client: "NullByte",
-      difficulty: 2, levelReq: 1, rewardPoints: 20, rewardXp: 120, timeLimit: 75,
+      difficulty: 2, levelReq: 1, rewardPoints: 20, rewardXp: 120, timeLimit: 110,
       brief: "Corp intranet. Old door patched. Find a new one.",
       objective: "Find the intranet, scan, connect, exploit, exit.",
       targetHint: "Helix Dynamics intranet.",
@@ -174,7 +175,7 @@ const GAME_DATA = {
       ],
       help: "Search `helix`. Scan, connect, `exploit`, exit." },
     { id: "m4", title: "Ghost Protocol", client: "Mira",
-      difficulty: 2, levelReq: 1, rewardPoints: 25, rewardXp: 130, timeLimit: 90,
+      difficulty: 2, levelReq: 1, rewardPoints: 25, rewardXp: 130, timeLimit: 150,
       brief: "This one traces fast. Cover your tracks or don't come back.",
       objective: "Search, spoof, scan, connect, exploit, wipe, exit.",
       targetHint: "A private server. Nobody's supposed to know it exists.",
@@ -192,7 +193,7 @@ const GAME_DATA = {
       ],
       help: "Search `vault`. `spoof` first, then scan, connect, exploit, wipe, exit." },
     { id: "m5", title: "The Inside Job", client: "Ghost",
-      difficulty: 3, levelReq: 2, rewardPoints: 30, rewardXp: 140, timeLimit: 95,
+      difficulty: 3, levelReq: 2, rewardPoints: 30, rewardXp: 140, timeLimit: 150,
       brief: "Internal memo. Don't ask why. Don't leave evidence.",
       objective: "Search, proxy, scan, connect, crack, wipe, exit.",
       targetHint: "Internal mail at Vector Systems.",
@@ -210,7 +211,7 @@ const GAME_DATA = {
       ],
       help: "Search `vector`. `proxy` first, then scan, connect, crack, wipe, exit." },
     { id: "m6", title: "Burn Notice", client: "Redline",
-      difficulty: 3, levelReq: 2, rewardPoints: 35, rewardXp: 150, timeLimit: 95,
+      difficulty: 3, levelReq: 2, rewardPoints: 35, rewardXp: 150, timeLimit: 150,
       brief: "A server the client wants dead. Doesn't need to come back.",
       objective: "Search, scan, connect, exploit, inject, wipe, exit.",
       targetHint: "Outsourced payroll box for a mid-size firm.",
@@ -228,7 +229,7 @@ const GAME_DATA = {
       ],
       help: "Search `payroll`. Scan, connect, exploit, inject, wipe, exit." },
     { id: "m7", title: "Cold Storage", client: "Frostbite",
-      difficulty: 3, levelReq: 2, rewardPoints: 40, rewardXp: 160, timeLimit: 90,
+      difficulty: 3, levelReq: 2, rewardPoints: 40, rewardXp: 160, timeLimit: 150,
       brief: "Cold-chain logistics. Trucks with servers on them. Easy in.",
       objective: "Search, spoof, scan, connect, crack, wipe, exit.",
       targetHint: "A refrigerated logistics network on the east side.",
@@ -246,7 +247,7 @@ const GAME_DATA = {
       ],
       help: "Search `cold`. Spoof, scan, connect, crack, wipe, exit." },
     { id: "m8", title: "Honeypot", client: "Mira",
-      difficulty: 3, levelReq: 2, rewardPoints: 45, rewardXp: 170, timeLimit: 100,
+      difficulty: 3, levelReq: 2, rewardPoints: 45, rewardXp: 170, timeLimit: 170,
       brief: "It looks too easy. It probably is. Scan carefully.",
       objective: "Search, proxy, spoof, scan, connect, exploit, wipe, exit.",
       targetHint: "A server that popped up overnight. Suspiciously clean.",
@@ -265,7 +266,7 @@ const GAME_DATA = {
       ],
       help: "Search `honeypot`. Proxy, spoof, scan, connect, exploit, wipe, exit." },
     { id: "m9", title: "The Auditor", client: "Ghost",
-      difficulty: 4, levelReq: 3, rewardPoints: 50, rewardXp: 180, timeLimit: 100,
+      difficulty: 4, levelReq: 3, rewardPoints: 50, rewardXp: 180, timeLimit: 155,
       brief: "Accounting firm. The books are cleaner than the company.",
       objective: "Search, proxy, scan, connect, crack, wipe, exit.",
       targetHint: "An accounting firm with a bad habit of loose auth.",
@@ -283,7 +284,7 @@ const GAME_DATA = {
       ],
       help: "Search `audit`. Proxy, scan, connect, crack, wipe, exit." },
     { id: "m10", title: "Data Broker", client: "NullByte",
-      difficulty: 4, levelReq: 3, rewardPoints: 55, rewardXp: 190, timeLimit: 110,
+      difficulty: 4, levelReq: 3, rewardPoints: 55, rewardXp: 190, timeLimit: 190,
       brief: "A broker sells everything. You're going to buy back a little.",
       objective: "Search, proxy, spoof, scan, connect, exploit, inject, wipe, exit.",
       targetHint: "A data broker with a surprisingly exposed backend.",
@@ -303,7 +304,7 @@ const GAME_DATA = {
       ],
       help: "Search `broker`. Proxy, spoof, scan, connect, exploit, inject, wipe, exit." },
     { id: "m11", title: "The Whistle", client: "anon_journalist",
-      difficulty: 4, levelReq: 3, rewardPoints: 60, rewardXp: 200, timeLimit: 105,
+      difficulty: 4, levelReq: 3, rewardPoints: 60, rewardXp: 200, timeLimit: 175,
       brief: "A journalist has evidence. The people she's exposing want it back.",
       objective: "Search, proxy, spoof, scan, connect, crack, wipe, exit.",
       targetHint: "A secure drop server for an investigative journalist.",
@@ -322,7 +323,7 @@ const GAME_DATA = {
       ],
       help: "Search `whistle`. Proxy, spoof, scan, connect, crack, wipe, exit." },
     { id: "m12", title: "Red Cell", client: "Mr_Glass",
-      difficulty: 4, levelReq: 3, rewardPoints: 70, rewardXp: 210, timeLimit: 115,
+      difficulty: 4, levelReq: 3, rewardPoints: 70, rewardXp: 210, timeLimit: 195,
       brief: "A pentest firm. They think they're the hunters.",
       objective: "Search, proxy, spoof, scan, connect, exploit, inject, wipe, exit.",
       targetHint: "A red-team firm that hardens other networks for a living.",
@@ -342,7 +343,7 @@ const GAME_DATA = {
       ],
       help: "Search `pentest`. Proxy, spoof, scan, connect, exploit, inject, wipe, exit." },
     { id: "m13", title: "Zero Day", client: "Cipher",
-      difficulty: 5, levelReq: 4, rewardPoints: 80, rewardXp: 220, timeLimit: 100,
+      difficulty: 5, levelReq: 4, rewardPoints: 80, rewardXp: 220, timeLimit: 160,
       brief: "Nothing works on this box. Use the one nobody knows about.",
       objective: "Search, proxy, scan, connect, zero, wipe, exit.",
       targetHint: "A hardened research server. Unpatched only against unknown bugs.",
@@ -360,7 +361,7 @@ const GAME_DATA = {
       ],
       help: "Search `lab`. Proxy, scan, connect, `zero`, wipe, exit." },
     { id: "m14", title: "Blackout", client: "Mr_Glass",
-      difficulty: 5, levelReq: 4, rewardPoints: 90, rewardXp: 230, timeLimit: 120,
+      difficulty: 5, levelReq: 4, rewardPoints: 90, rewardXp: 230, timeLimit: 200,
       brief: "Full grid. Leave nothing behind. No trace, no name, no ghost.",
       objective: "Search, proxy, spoof, scan, connect, zero, inject, wipe, exit.",
       targetHint: "The grid control server. The one they don't talk about.",
@@ -380,7 +381,7 @@ const GAME_DATA = {
       ],
       help: "Search `grid`. Proxy, spoof, scan, connect, zero, inject, wipe, exit." },
     { id: "m15", title: "The Ledger", client: "Cipher",
-      difficulty: 5, levelReq: 4, rewardPoints: 100, rewardXp: 240, timeLimit: 125,
+      difficulty: 5, levelReq: 4, rewardPoints: 100, rewardXp: 240, timeLimit: 215,
       brief: "Crypto exchange. Hot wallets. Cold wallets. Do the math.",
       objective: "Search, proxy, spoof, scan, connect, exploit, crack, inject, wipe, exit.",
       targetHint: "A crypto exchange that forgot to harden its internal ledger.",
@@ -401,7 +402,7 @@ const GAME_DATA = {
       ],
       help: "Search `crypto`. Proxy, spoof, scan, connect, exploit, crack, inject, wipe, exit." },
     { id: "m16", title: "Last Call", client: "Mr_Glass",
-      difficulty: 5, levelReq: 4, rewardPoints: 120, rewardXp: 250, timeLimit: 130,
+      difficulty: 5, levelReq: 4, rewardPoints: 120, rewardXp: 250, timeLimit: 220,
       brief: "One more. Then you're out. Or you're dead.",
       objective: "Search, proxy, spoof, scan, connect, zero, inject, crack, wipe, exit.",
       targetHint: "A private grid endpoint. Mr_Glass is personally involved.",
@@ -426,7 +427,7 @@ const GAME_DATA = {
   stories: [
     { id: "s1", title: "Chapter 1: The Debt",
       unlockLevel: 1, requiresStory: null,
-      rewardPoints: 50, rewardXp: 200, timeLimit: 90,
+      rewardPoints: 50, rewardXp: 200, timeLimit: 130,
       brief: "Your bank's portal. You need to know exactly how bad it is.",
       body:
 "Three days. That's how long the bank gave you.\n\n" +
@@ -449,7 +450,7 @@ const GAME_DATA = {
       help: "Search `bank`. Scan, connect, `read`, exit." },
     { id: "s2", title: "Chapter 2: The Offer",
       unlockLevel: 3, requiresStory: "s1",
-      rewardPoints: 80, rewardXp: 300, timeLimit: 95,
+      rewardPoints: 80, rewardXp: 300, timeLimit: 155,
       brief: "an0n_mouse left a dead drop on an anonymous server.",
       body:
 "A message appeared in an old forum you used to post on. No name. No avatar. Just a handle: an0n_mouse.\n\n" +
@@ -472,7 +473,7 @@ const GAME_DATA = {
       help: "Search `drop`. Scan, connect, `read`, `accept`, exit." },
     { id: "s3", title: "Chapter 3: The Handler",
       unlockLevel: 5, requiresStory: "s2",
-      rewardPoints: 120, rewardXp: 400, timeLimit: 100,
+      rewardPoints: 120, rewardXp: 400, timeLimit: 160,
       brief: "Mira knows too much. You need to know how.",
       body:
 "Her name is Mira. She knows your address. Your sister's name. The coffee shop you go to on Thursdays.\n\n" +
@@ -496,7 +497,7 @@ const GAME_DATA = {
       help: "Search `mira`. Scan, connect, `decrypt`, `read`, exit." },
     { id: "s4", title: "Chapter 4: The Trace",
       unlockLevel: 6, requiresStory: "s3",
-      rewardPoints: 180, rewardXp: 500, timeLimit: 110,
+      rewardPoints: 180, rewardXp: 500, timeLimit: 185,
       brief: "The police have a file on you. Read it. Then erase it.",
       body:
 "A police cruiser has been parked outside your apartment for two nights.\n\n" +
@@ -520,7 +521,7 @@ const GAME_DATA = {
       help: "Search `isp`. Scan, connect, `decrypt`, `read`, `wipe`, exit." },
     { id: "s5", title: "Chapter 5: The Choice",
       unlockLevel: 7, requiresStory: "s4",
-      rewardPoints: 300, rewardXp: 600, timeLimit: 130,
+      rewardPoints: 300, rewardXp: 600, timeLimit: 235,
       brief: "The final job. Mr_Glass. The grid. Everything led here.",
       body:
 "The job pays enough to clear the debt and disappear.\n\n" +
@@ -603,6 +604,6 @@ const GAME_DATA = {
     history:           "that's not how this works.",
     helpme:            "that's `hint`, not helpme. but nice try.",
     coffee:            "you're not the café. go do the mission.",
-    credits:           "HackMyLife. a Taliat Ibrahim production.",
+    credits:           "HackMyLife.A Taliat Ibrahim Production.",
   },
 };
