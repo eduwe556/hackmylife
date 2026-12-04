@@ -2,6 +2,17 @@
    HackMyLife — Boot, Desktop, Apps, Terminal
    ============================================================ */
 
+/* ---------- TIMER OVERRIDES (shorter, more challenging) ---------- */
+(function applyTimerOverrides() {
+  const TIMERS = {
+    m1: 35, m2: 45, m3: 45, m4: 60, m5: 60, m6: 60, m7: 55, m8: 65,
+    m9: 65, m10: 75, m11: 65, m12: 80, m13: 65, m14: 85, m15: 90, m16: 95,
+    s1: 45, s2: 60, s3: 60, s4: 75, s5: 90,
+  };
+  GAME_DATA.missions.forEach(m => { if (TIMERS[m.id]) m.timeLimit = TIMERS[m.id]; });
+  GAME_DATA.stories.forEach(s => { if (TIMERS[s.id]) s.timeLimit = TIMERS[s.id]; });
+})();
+
 /* ---------- BOOT ---------- */
 const bootScreen   = document.getElementById("boot-screen");
 const bootLogEl    = document.getElementById("boot-log");
@@ -256,7 +267,8 @@ function getDailyChallenge() {
     difficulty: Math.min(5, base.difficulty + 1),
     rewardPoints: base.rewardPoints * 3,
     rewardXp: base.rewardXp * 2,
-    timeLimit: (base.timeLimit || 120) + 30,
+    /* Daily uses the base timeLimit — no bonus. Tight but fair. */
+    timeLimit: base.timeLimit || 60,
     isDaily: true,
   };
 }
@@ -770,7 +782,7 @@ function renderMissions(el) {
     }
 
     const heatPreview = realHeatGain(m.difficulty);
-    const timeStr = formatTime(m.timeLimit || 120);
+    const timeStr = formatTime(m.timeLimit || 60);
 
     card.innerHTML = `
       <div class="card-title">
@@ -817,7 +829,7 @@ function renderStory(el) {
     else if (!levelOK) { status = `<span class="tag red">Lv.${s.unlockLevel}</span>`; msg = `Reach level ${s.unlockLevel} to unlock.`; }
     else { status = '<span class="tag gold">NEW</span>'; msg = "Tap to read and begin."; }
 
-    const timeStr = formatTime(s.timeLimit || 130);
+    const timeStr = formatTime(s.timeLimit || 45);
 
     card.innerHTML = `
       <div class="card-title">
@@ -854,7 +866,7 @@ function openStoryReview(s) {
   document.getElementById("story-close").addEventListener("click", () => modal.classList.add("hidden"));
 }
 
-/* ---------- COMMANDS TAB (all unlocked) ---------- */
+/* ---------- COMMANDS TAB ---------- */
 function renderCommands(el) {
   const intro = document.createElement("div");
   intro.className = "card";
@@ -888,7 +900,6 @@ function renderCommands(el) {
 
 /* ---------- REWARDS TAB ---------- */
 function renderRewards(el) {
-  /* Energy refill */
   const refillCost = GAME_DATA.refillCost;
   const energyFull = STATE.energy >= GAME_DATA.energy.max;
   const canAfford = STATE.points >= refillCost;
@@ -923,7 +934,6 @@ function renderRewards(el) {
   }
   el.appendChild(refill);
 
-  /* Daily challenge */
   const today = new Date().toISOString().slice(0, 10);
   const dcDone = STATE.dailyChallengeDate === today;
   const dc = getDailyChallenge();
@@ -951,7 +961,6 @@ function renderRewards(el) {
   }
   el.appendChild(dcCard);
 
-  /* Daily login */
   const daily = document.createElement("div");
   daily.className = "card done";
   daily.innerHTML = `
@@ -971,7 +980,6 @@ function renderRewards(el) {
     }
   });
 
-  /* Quests */
   const qHead = document.createElement("div");
   qHead.className = "card";
   qHead.innerHTML = `
@@ -1009,7 +1017,6 @@ function renderRewards(el) {
     el.appendChild(card);
   });
 
-  /* Achievements */
   const aHead = document.createElement("div");
   aHead.className = "card";
   const unlockedCount = (STATE.achievements || []).length;
@@ -1031,7 +1038,6 @@ function renderRewards(el) {
     el.appendChild(card);
   });
 
-  /* Share card */
   const sHead = document.createElement("div");
   sHead.className = "card";
   sHead.innerHTML = `
@@ -1049,19 +1055,34 @@ let cmdHistory = [];
 let historyIndex = -1;
 let missionEnding = false;
 
-/* Timer state */
+/* ---------- TIMER ---------- */
 let missionTimer = null;
 let missionTimeLeft = 0;
 let missionTimeTotal = 0;
-let missionTimerPaused = false;
 let lastTickTime = 0;
+
+function createMissionTimerBox() {
+  let el = document.getElementById("mission-timer");
+  if (el) el.remove();
+  el = document.createElement("div");
+  el.id = "mission-timer";
+  el.className = "mission-timer";
+  el.innerHTML = `<div class="timer-bar"><div class="timer-fill"></div></div><span class="timer-text">0:00</span>`;
+  document.body.appendChild(el);
+  return el;
+}
+
+function removeMissionTimerBox() {
+  const el = document.getElementById("mission-timer");
+  if (el) el.remove();
+}
 
 function startMissionTimer(seconds) {
   stopMissionTimer();
   missionTimeTotal = Math.max(1, seconds);
   missionTimeLeft = missionTimeTotal;
   lastTickTime = Date.now();
-  missionTimerPaused = false;
+  createMissionTimerBox();
   updateTimerDisplay();
   missionTimer = setInterval(timerTick, 100);
 }
@@ -1074,7 +1095,6 @@ function stopMissionTimer() {
 }
 
 function timerTick() {
-  if (missionTimerPaused) return;
   const now = Date.now();
   const delta = (now - lastTickTime) / 1000;
   lastTickTime = now;
@@ -1095,22 +1115,11 @@ function updateTimerDisplay() {
   const textEl = el.querySelector(".timer-text");
   const fillEl = el.querySelector(".timer-fill");
   if (textEl) textEl.textContent = `${m}:${String(s).padStart(2, "0")}`;
-  if (fillEl) {
-    const pct = missionTimeLeft / missionTimeTotal;
-    fillEl.style.width = (pct * 100) + "%";
-    el.classList.toggle("low", pct < 0.25);
-    el.classList.toggle("critical", pct < 0.10);
-  }
+  if (fillEl) fillEl.style.width = ((missionTimeLeft / missionTimeTotal) * 100) + "%";
+  /* Blink + red at 10 seconds left (was 20) */
+  if (sec <= 10) el.classList.add("critical");
+  else el.classList.remove("critical");
 }
-
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) {
-    missionTimerPaused = true;
-  } else {
-    lastTickTime = Date.now();
-    missionTimerPaused = false;
-  }
-});
 
 function openScenario(s, isStory) {
   currentMission = { ...s, isStory: !!isStory };
@@ -1136,7 +1145,7 @@ function renderBrief() {
     : "";
 
   const heatPreview = realHeatGain(m.difficulty);
-  const timeStr = formatTime(m.timeLimit || 120);
+  const timeStr = formatTime(m.timeLimit || 60);
 
   body.innerHTML = `
     <h2>${escapeHtml(m.title)}</h2>
@@ -1160,7 +1169,7 @@ function renderBrief() {
       <ol style="padding-left:1.2rem;color:var(--text);font-size:.8rem;line-height:1.5">${stepsHtml}</ol>
     </div>
     <div style="margin-top:.75rem;font-size:.75rem;color:var(--yellow)">
-      ⏱ You have ${timeStr} once you launch. Hit zero and you're locked out.
+      ⏱ You have ${timeStr} once you launch. Timer keeps running even if you leave the app.
     </div>
     <div id="help-box" class="card-sub" style="margin-top:.75rem"></div>
     <div style="display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap">
@@ -1206,19 +1215,15 @@ function launchScenario() {
   historyIndex = -1;
   missionEnding = false;
   renderTerminal();
-  startMissionTimer(currentMission.timeLimit || 120);
+  startMissionTimer(currentMission.timeLimit || 60);
 }
 
 function renderTerminal() {
   const m = currentMission;
   const body = document.getElementById("mission-body");
-  const timeStr = formatTime(m.timeLimit || 120);
+  const timeStr = formatTime(m.timeLimit || 60);
   body.innerHTML = `
     <h2>${escapeHtml(m.title)} — LIVE</h2>
-    <div id="mission-timer" class="mission-timer">
-      <div class="timer-bar"><div class="timer-fill"></div></div>
-      <span class="timer-text">${timeStr}</span>
-    </div>
     <div class="card-sub" style="margin-bottom:.5rem">
       type <code style="color:var(--green)">help</code> for commands · <code style="color:var(--green)">hint</code> for next step
     </div>
@@ -1481,6 +1486,7 @@ function failScenario(reason) {
   if (missionEnding) return;
   missionEnding = true;
   stopMissionTimer();
+  removeMissionTimerBox();
   const m = currentMission;
   if (!m) return;
 
@@ -1537,6 +1543,7 @@ function finishScenario() {
   if (missionEnding) return;
   missionEnding = true;
   stopMissionTimer();
+  removeMissionTimerBox();
 
   const m = currentMission;
   const isStory = m.isStory;
@@ -1657,6 +1664,7 @@ function showBustedScreen(m, pointsGained, xpGained, heatGain, busted, isStory) 
 
 function closeMission() {
   stopMissionTimer();
+  removeMissionTimerBox();
   missionEnding = false;
   document.getElementById("mission-modal").classList.add("hidden");
   currentMission = null;
