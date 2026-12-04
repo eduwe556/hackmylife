@@ -2,17 +2,6 @@
    HackMyLife — Boot, Desktop, Apps, Terminal
    ============================================================ */
 
-/* ---------- TIMER OVERRIDES (shorter, more challenging) ---------- */
-(function applyTimerOverrides() {
-  const TIMERS = {
-    m1: 35, m2: 45, m3: 45, m4: 60, m5: 60, m6: 60, m7: 55, m8: 65,
-    m9: 65, m10: 75, m11: 65, m12: 80, m13: 65, m14: 85, m15: 90, m16: 95,
-    s1: 45, s2: 60, s3: 60, s4: 75, s5: 90,
-  };
-  GAME_DATA.missions.forEach(m => { if (TIMERS[m.id]) m.timeLimit = TIMERS[m.id]; });
-  GAME_DATA.stories.forEach(s => { if (TIMERS[s.id]) s.timeLimit = TIMERS[s.id]; });
-})();
-
 /* ---------- BOOT ---------- */
 const bootScreen   = document.getElementById("boot-screen");
 const bootLogEl    = document.getElementById("boot-log");
@@ -267,8 +256,7 @@ function getDailyChallenge() {
     difficulty: Math.min(5, base.difficulty + 1),
     rewardPoints: base.rewardPoints * 3,
     rewardXp: base.rewardXp * 2,
-    /* Daily uses the base timeLimit — no bonus. Tight but fair. */
-    timeLimit: base.timeLimit || 60,
+    timeLimit: (base.timeLimit || 90) + 20,
     isDaily: true,
   };
 }
@@ -782,7 +770,7 @@ function renderMissions(el) {
     }
 
     const heatPreview = realHeatGain(m.difficulty);
-    const timeStr = formatTime(m.timeLimit || 60);
+    const timeStr = formatTime(m.timeLimit || 90);
 
     card.innerHTML = `
       <div class="card-title">
@@ -829,7 +817,7 @@ function renderStory(el) {
     else if (!levelOK) { status = `<span class="tag red">Lv.${s.unlockLevel}</span>`; msg = `Reach level ${s.unlockLevel} to unlock.`; }
     else { status = '<span class="tag gold">NEW</span>'; msg = "Tap to read and begin."; }
 
-    const timeStr = formatTime(s.timeLimit || 45);
+    const timeStr = formatTime(s.timeLimit || 90);
 
     card.innerHTML = `
       <div class="card-title">
@@ -866,7 +854,7 @@ function openStoryReview(s) {
   document.getElementById("story-close").addEventListener("click", () => modal.classList.add("hidden"));
 }
 
-/* ---------- COMMANDS TAB ---------- */
+/* ---------- COMMANDS TAB (all unlocked) ---------- */
 function renderCommands(el) {
   const intro = document.createElement("div");
   intro.className = "card";
@@ -1058,7 +1046,6 @@ let missionEnding = false;
 /* ---------- TIMER ---------- */
 let missionTimer = null;
 let missionTimeLeft = 0;
-let missionTimeTotal = 0;
 let lastTickTime = 0;
 
 function createMissionTimerBox() {
@@ -1067,7 +1054,6 @@ function createMissionTimerBox() {
   el = document.createElement("div");
   el.id = "mission-timer";
   el.className = "mission-timer";
-  el.innerHTML = `<div class="timer-bar"><div class="timer-fill"></div></div><span class="timer-text">0:00</span>`;
   document.body.appendChild(el);
   return el;
 }
@@ -1079,8 +1065,7 @@ function removeMissionTimerBox() {
 
 function startMissionTimer(seconds) {
   stopMissionTimer();
-  missionTimeTotal = Math.max(1, seconds);
-  missionTimeLeft = missionTimeTotal;
+  missionTimeLeft = Math.max(1, seconds);
   lastTickTime = Date.now();
   createMissionTimerBox();
   updateTimerDisplay();
@@ -1112,15 +1097,15 @@ function updateTimerDisplay() {
   const sec = Math.ceil(missionTimeLeft);
   const m = Math.floor(sec / 60);
   const s = sec % 60;
-  const textEl = el.querySelector(".timer-text");
-  const fillEl = el.querySelector(".timer-fill");
-  if (textEl) textEl.textContent = `${m}:${String(s).padStart(2, "0")}`;
-  if (fillEl) fillEl.style.width = ((missionTimeLeft / missionTimeTotal) * 100) + "%";
-  /* Blink + red at 10 seconds left (was 20) */
-  if (sec <= 10) el.classList.add("critical");
-  else el.classList.remove("critical");
+  el.textContent = `${m}:${String(s).padStart(2, "0")}`;
+  if (sec <= 20) {
+    el.classList.add("critical");
+  } else {
+    el.classList.remove("critical");
+  }
 }
 
+/* ---------- SCENARIO FLOW (continued) ---------- */
 function openScenario(s, isStory) {
   currentMission = { ...s, isStory: !!isStory };
   document.getElementById("mission-modal").classList.remove("hidden");
@@ -1145,7 +1130,7 @@ function renderBrief() {
     : "";
 
   const heatPreview = realHeatGain(m.difficulty);
-  const timeStr = formatTime(m.timeLimit || 60);
+  const timeStr = formatTime(m.timeLimit || 90);
 
   body.innerHTML = `
     <h2>${escapeHtml(m.title)}</h2>
@@ -1215,13 +1200,13 @@ function launchScenario() {
   historyIndex = -1;
   missionEnding = false;
   renderTerminal();
-  startMissionTimer(currentMission.timeLimit || 60);
+  startMissionTimer(currentMission.timeLimit || 90);
 }
 
 function renderTerminal() {
   const m = currentMission;
   const body = document.getElementById("mission-body");
-  const timeStr = formatTime(m.timeLimit || 60);
+  const timeStr = formatTime(m.timeLimit || 90);
   body.innerHTML = `
     <h2>${escapeHtml(m.title)} — LIVE</h2>
     <div class="card-sub" style="margin-bottom:.5rem">
@@ -1700,210 +1685,4 @@ function openShareCard() {
   drawShareCard(document.getElementById("share-canvas"));
 
   document.getElementById("share-download").addEventListener("click", () => {
-    const canvas = document.getElementById("share-canvas");
-    const link = document.createElement("a");
-    link.download = "hackmylife-report.png";
-    link.href = canvas.toDataURL("image/png");
-    link.click();
-    AudioSys.success();
-    toast("Downloaded — share it wherever.");
-  });
-
-  document.getElementById("share-close").addEventListener("click", () => modal.classList.add("hidden"));
-}
-
-function drawShareCard(canvas) {
-  const ctx = canvas.getContext("2d");
-  const W = canvas.width, H = canvas.height;
-  const rank = getRank();
-
-  const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, "#050505");
-  grad.addColorStop(1, "#0a1a0e");
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, W, H);
-
-  ctx.strokeStyle = "rgba(34,255,136,0.06)";
-  ctx.lineWidth = 1;
-  for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-  for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-
-  ctx.strokeStyle = rank.color;
-  ctx.lineWidth = 4;
-  ctx.strokeRect(20, 20, W - 40, H - 40);
-
-  const center = W / 2;
-  ctx.textAlign = "center";
-
-  ctx.fillStyle = "#22ff88";
-  ctx.font = "bold 56px monospace";
-  ctx.fillText("HACKMYLIFE", center, 110);
-
-  ctx.fillStyle = "rgba(34,255,136,0.5)";
-  ctx.font = "18px monospace";
-  ctx.fillText("— HACK REPORT —", center, 145);
-
-  ctx.fillStyle = rank.color;
-  ctx.font = "bold 44px monospace";
-  ctx.fillText(rank.name, center, 240);
-
-  ctx.fillStyle = "#a8ffcf";
-  ctx.font = "bold 32px monospace";
-  ctx.fillText(STATE.operatorName || "OPERATOR", center, 300);
-
-  ctx.fillStyle = "rgba(168,255,207,0.6)";
-  ctx.font = "18px monospace";
-  ctx.fillText(`LEVEL ${STATE.level}`, center, 335);
-
-  const statY = 420;
-  const statW = 260;
-  const statH = 130;
-  const gap = 30;
-  const stats = [
-    { label: "POINTS", value: STATE.points, color: "#ffcc44" },
-    { label: "MISSIONS", value: `${STATE.completedMissions.length}/16`, color: "#22ff88" },
-    { label: "STORY", value: `${STATE.completedStories.length}/5`, color: "#22ff88" },
-    { label: "ACHIEVEMENTS", value: `${(STATE.achievements || []).length}/${GAME_DATA.achievements.length}`, color: "#ffcc44" },
-  ];
-
-  stats.forEach((s, i) => {
-    const col = i % 2;
-    const row = Math.floor(i / 2);
-    const x = center - statW - gap / 2 + col * (statW + gap);
-    const y = statY + row * (statH + gap);
-
-    ctx.fillStyle = "rgba(34,255,136,0.05)";
-    ctx.fillRect(x, y, statW, statH);
-    ctx.strokeStyle = "rgba(34,255,136,0.3)";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(x, y, statW, statH);
-
-    ctx.fillStyle = "#4a7a5a";
-    ctx.font = "16px monospace";
-    ctx.fillText(s.label, x + statW / 2, y + 40);
-
-    ctx.fillStyle = s.color;
-    ctx.font = "bold 44px monospace";
-    ctx.fillText(String(s.value), x + statW / 2, y + 95);
-  });
-
-  const flavor = {
-    rookie: "every legend starts somewhere.",
-    bronze: "getting warmer.",
-    silver: "people are starting to notice.",
-    gold: "the network respects you now.",
-    ghost: "you were never here.",
-    legend: "they tell stories about you.",
-  }[rank.id] || "";
-
-  ctx.fillStyle = "rgba(168,255,207,0.5)";
-  ctx.font = "italic 18px monospace";
-  ctx.fillText(`"${flavor}"`, center, H - 100);
-
-  ctx.fillStyle = "rgba(34,255,136,0.4)";
-  ctx.font = "14px monospace";
-  ctx.fillText("hackmylife.game — " + new Date().toISOString().slice(0, 10), center, H - 45);
-}
-
-/* ---------- SETTINGS ---------- */
-function renderSettings(body) {
-  body.innerHTML = `
-    <div class="settings-panel">
-      <div class="setting-row">
-        <div class="setting-info">
-          <div class="setting-name">Operator name</div>
-          <div class="setting-desc">Shown on your share card.</div>
-        </div>
-        <input id="inp-operator" type="text" maxlength="16"
-          value="${escapeHtml(STATE.operatorName || 'OPERATOR')}"
-          style="background:var(--panel-2);color:var(--green);font-family:var(--font-mono);font-size:.8rem;border:1px solid var(--green-dim);padding:.4em .6em;border-radius:3px;outline:none;max-width:140px" />
-      </div>
-      <div class="setting-row">
-        <div class="setting-info">
-          <div class="setting-name">Background music</div>
-          <div class="setting-desc">Dark cyberpunk loop.</div>
-        </div>
-        <button class="toggle ${STATE.settings.music ? "on" : ""}" id="tg-music" type="button" aria-label="Toggle music"></button>
-      </div>
-      <div class="setting-row">
-        <div class="setting-info">
-          <div class="setting-name">Sound effects</div>
-          <div class="setting-desc">Clicks, coins, terminal sounds.</div>
-        </div>
-        <button class="toggle ${STATE.settings.sfx ? "on" : ""}" id="tg-sfx" type="button" aria-label="Toggle sound effects"></button>
-      </div>
-      <div class="install-note">
-        <strong>Install to home screen:</strong> open the browser menu → "Add to Home Screen".
-        Works offline, fullscreen, feels like an app.
-      </div>
-      <div class="danger-zone">
-        <div class="danger-title">// DANGER ZONE</div>
-        <div class="danger-desc">Wipe all progress, points, missions, and settings. Cannot be undone.</div>
-        <button class="btn danger" id="btn-wipe" type="button">WIPE ALL DATA</button>
-      </div>
-    </div>`;
-
-  document.getElementById("inp-operator").addEventListener("change", (e) => {
-    STATE.operatorName = (e.target.value || "OPERATOR").slice(0, 16);
-    saveState();
-    toast("Name saved");
-  });
-
-  document.getElementById("tg-music").addEventListener("click", (e) => {
-    STATE.settings.music = !STATE.settings.music;
-    saveState();
-    e.currentTarget.classList.toggle("on", STATE.settings.music);
-    AudioSys.setMusicEnabled(STATE.settings.music);
-    AudioSys.click();
-  });
-
-  document.getElementById("tg-sfx").addEventListener("click", (e) => {
-    STATE.settings.sfx = !STATE.settings.sfx;
-    saveState();
-    e.currentTarget.classList.toggle("on", STATE.settings.sfx);
-    if (STATE.settings.sfx) AudioSys.click();
-  });
-
-  document.getElementById("btn-wipe").addEventListener("click", () => {
-    if (confirm("Wipe ALL data? This cannot be undone.")) wipeState();
-  });
-}
-
-/* ---------- UTILS ---------- */
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, ch => (
-    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]
-  ));
-}
-
-let toastTimer = null;
-function toast(msg, ms = 2200) {
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.classList.remove("hidden");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.add("hidden"), ms);
-}
-
-/* ---------- GLOBAL ---------- */
-document.addEventListener("click", (e) => {
-  if (e.target.id === "tutorial-close") {
-    STATE.tutorialSeen = true;
-    saveState();
-    document.getElementById("tutorial-modal").classList.add("hidden");
-  }
-  if (e.target.id === "mission-close") closeMission();
-  if (e.target.id === "win-close") closeApp();
-});
-
-startPrompt.addEventListener("click", enterGame);
-document.addEventListener("keydown", (e) => {
-  if ((e.key === "Enter" || e.key === " ") && !startPrompt.classList.contains("hidden") &&
-      !bootScreen.classList.contains("fade-out")) {
-    e.preventDefault();
-    enterGame();
-  }
-});
-
-buildLoadingBar();
-setTimeout(runBoot, 300);
+    const canvas = document.getElementById("share-can
