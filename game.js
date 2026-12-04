@@ -1052,7 +1052,10 @@ let missionDeadline = 0;
 
 function createMissionTimerBox() {
   const host = document.getElementById("mission-body");
-  if (!host) return null;
+  if (!host) {
+    console.error("HackMyLife: mission-body element not found.");
+    return null;
+  }
 
   let el = document.getElementById("mission-timer");
 
@@ -1060,6 +1063,7 @@ function createMissionTimerBox() {
     el = document.createElement("div");
     el.id = "mission-timer";
     el.className = "mission-timer";
+
     el.innerHTML = `
       <div class="timer-bar">
         <div class="timer-fill"></div>
@@ -1068,7 +1072,17 @@ function createMissionTimerBox() {
     `;
   }
 
-  if (el.parentElement !== host) host.prepend(el);
+  if (el.parentElement !== host) {
+    host.prepend(el);
+  }
+
+  // Make sure the timer is not hidden.
+  el.style.display = "flex";
+  el.style.visibility = "visible";
+  el.style.opacity = "1";
+  el.style.width = "100%";
+  el.style.position = "relative";
+  el.style.zIndex = "5";
 
   return el;
 }
@@ -1083,8 +1097,6 @@ function startMissionTimer(seconds) {
 
   missionTimeTotal = Math.max(1, Number(seconds) || 60);
   missionTimeLeft = missionTimeTotal;
-
-  // Absolute deadline: countdown continues even when tab is inactive.
   missionDeadline = Date.now() + missionTimeTotal * 1000;
 
   createMissionTimerBox();
@@ -1105,7 +1117,6 @@ function stopMissionTimer() {
 function timerTick() {
   if (!missionDeadline || missionEnding) return;
 
-  // Calculate remaining time from the actual deadline.
   missionTimeLeft = Math.max(0, (missionDeadline - Date.now()) / 1000);
 
   updateTimerDisplay();
@@ -1117,46 +1128,48 @@ function timerTick() {
 }
 
 function updateTimerDisplay() {
-  const el = document.getElementById("mission-timer") || createMissionTimerBox();
+  const el = createMissionTimerBox();
   if (!el) return;
 
   const sec = Math.ceil(missionTimeLeft);
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
+  const minutes = Math.floor(sec / 60);
+  const seconds = sec % 60;
 
   const textEl = el.querySelector(".timer-text");
   const fillEl = el.querySelector(".timer-fill");
 
   if (textEl) {
-    textEl.textContent = `${m}:${String(s).padStart(2, "0")}`;
+    textEl.textContent =
+      `${minutes}:${String(seconds).padStart(2, "0")}`;
   }
 
   if (fillEl) {
     fillEl.style.width =
-      Math.max(0, (missionTimeLeft / missionTimeTotal) * 100) + "%";
+      `${Math.max(0, (missionTimeLeft / missionTimeTotal) * 100)}%`;
   }
 
-  if (sec <= 10) el.classList.add("critical");
-  else el.classList.remove("critical");
-
-  if (sec <= 30 && sec > 10) el.classList.add("low");
-  else el.classList.remove("low");
+  if (sec <= 10) {
+    el.classList.add("critical");
+    el.classList.remove("low");
+  } else if (sec <= 30) {
+    el.classList.add("low");
+    el.classList.remove("critical");
+  } else {
+    el.classList.remove("low", "critical");
+  }
 }
 
-/* Immediately catch up when the player returns to the game. */
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && missionDeadline && !missionEnding) {
     timerTick();
   }
 });
 
-/* Also catch up when the game becomes active again. */
 window.addEventListener("focus", () => {
   if (missionDeadline && !missionEnding) {
     timerTick();
   }
 });
-
 /* ---------- SCENARIO FLOW (continued) ---------- */
 function openScenario(s, isStory) {
   currentMission = { ...s, isStory: !!isStory };
