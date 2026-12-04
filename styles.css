@@ -317,7 +317,6 @@ body{
 /* ================= MISSION TIMER ================= */
 .mission-timer{
   display:flex;align-items:center;gap:.75rem;
-  width:100%;box-sizing:border-box;
   margin-bottom:.75rem;padding:.5rem .75rem;
   background:var(--panel);border:1px solid var(--line);border-radius:4px;
 }
