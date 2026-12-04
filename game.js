@@ -256,7 +256,7 @@ function getDailyChallenge() {
     difficulty: Math.min(5, base.difficulty + 1),
     rewardPoints: base.rewardPoints * 3,
     rewardXp: base.rewardXp * 2,
-    timeLimit: (base.timeLimit || 120) + 30,
+    timeLimit: (base.timeLimit || 90) + 20,
     isDaily: true,
   };
 }
@@ -770,7 +770,7 @@ function renderMissions(el) {
     }
 
     const heatPreview = realHeatGain(m.difficulty);
-    const timeStr = formatTime(m.timeLimit || 120);
+    const timeStr = formatTime(m.timeLimit || 90);
 
     card.innerHTML = `
       <div class="card-title">
@@ -817,7 +817,7 @@ function renderStory(el) {
     else if (!levelOK) { status = `<span class="tag red">Lv.${s.unlockLevel}</span>`; msg = `Reach level ${s.unlockLevel} to unlock.`; }
     else { status = '<span class="tag gold">NEW</span>'; msg = "Tap to read and begin."; }
 
-    const timeStr = formatTime(s.timeLimit || 130);
+    const timeStr = formatTime(s.timeLimit || 90);
 
     card.innerHTML = `
       <div class="card-title">
@@ -888,7 +888,6 @@ function renderCommands(el) {
 
 /* ---------- REWARDS TAB ---------- */
 function renderRewards(el) {
-  /* Energy refill */
   const refillCost = GAME_DATA.refillCost;
   const energyFull = STATE.energy >= GAME_DATA.energy.max;
   const canAfford = STATE.points >= refillCost;
@@ -923,7 +922,6 @@ function renderRewards(el) {
   }
   el.appendChild(refill);
 
-  /* Daily challenge */
   const today = new Date().toISOString().slice(0, 10);
   const dcDone = STATE.dailyChallengeDate === today;
   const dc = getDailyChallenge();
@@ -951,7 +949,6 @@ function renderRewards(el) {
   }
   el.appendChild(dcCard);
 
-  /* Daily login */
   const daily = document.createElement("div");
   daily.className = "card done";
   daily.innerHTML = `
@@ -971,7 +968,6 @@ function renderRewards(el) {
     }
   });
 
-  /* Quests */
   const qHead = document.createElement("div");
   qHead.className = "card";
   qHead.innerHTML = `
@@ -1009,7 +1005,6 @@ function renderRewards(el) {
     el.appendChild(card);
   });
 
-  /* Achievements */
   const aHead = document.createElement("div");
   aHead.className = "card";
   const unlockedCount = (STATE.achievements || []).length;
@@ -1031,7 +1026,6 @@ function renderRewards(el) {
     el.appendChild(card);
   });
 
-  /* Share card */
   const sHead = document.createElement("div");
   sHead.className = "card";
   sHead.innerHTML = `
@@ -1049,19 +1043,31 @@ let cmdHistory = [];
 let historyIndex = -1;
 let missionEnding = false;
 
-/* Timer state */
+/* ---------- TIMER ---------- */
 let missionTimer = null;
 let missionTimeLeft = 0;
-let missionTimeTotal = 0;
-let missionTimerPaused = false;
 let lastTickTime = 0;
+
+function createMissionTimerBox() {
+  let el = document.getElementById("mission-timer");
+  if (el) el.remove();
+  el = document.createElement("div");
+  el.id = "mission-timer";
+  el.className = "mission-timer";
+  document.body.appendChild(el);
+  return el;
+}
+
+function removeMissionTimerBox() {
+  const el = document.getElementById("mission-timer");
+  if (el) el.remove();
+}
 
 function startMissionTimer(seconds) {
   stopMissionTimer();
-  missionTimeTotal = Math.max(1, seconds);
-  missionTimeLeft = missionTimeTotal;
+  missionTimeLeft = Math.max(1, seconds);
   lastTickTime = Date.now();
-  missionTimerPaused = false;
+  createMissionTimerBox();
   updateTimerDisplay();
   missionTimer = setInterval(timerTick, 100);
 }
@@ -1074,7 +1080,6 @@ function stopMissionTimer() {
 }
 
 function timerTick() {
-  if (missionTimerPaused) return;
   const now = Date.now();
   const delta = (now - lastTickTime) / 1000;
   lastTickTime = now;
@@ -1092,26 +1097,15 @@ function updateTimerDisplay() {
   const sec = Math.ceil(missionTimeLeft);
   const m = Math.floor(sec / 60);
   const s = sec % 60;
-  const textEl = el.querySelector(".timer-text");
-  const fillEl = el.querySelector(".timer-fill");
-  if (textEl) textEl.textContent = `${m}:${String(s).padStart(2, "0")}`;
-  if (fillEl) {
-    const pct = missionTimeLeft / missionTimeTotal;
-    fillEl.style.width = (pct * 100) + "%";
-    el.classList.toggle("low", pct < 0.25);
-    el.classList.toggle("critical", pct < 0.10);
+  el.textContent = `${m}:${String(s).padStart(2, "0")}`;
+  if (sec <= 20) {
+    el.classList.add("critical");
+  } else {
+    el.classList.remove("critical");
   }
 }
 
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) {
-    missionTimerPaused = true;
-  } else {
-    lastTickTime = Date.now();
-    missionTimerPaused = false;
-  }
-});
-
+/* ---------- SCENARIO FLOW (continued) ---------- */
 function openScenario(s, isStory) {
   currentMission = { ...s, isStory: !!isStory };
   document.getElementById("mission-modal").classList.remove("hidden");
@@ -1136,7 +1130,7 @@ function renderBrief() {
     : "";
 
   const heatPreview = realHeatGain(m.difficulty);
-  const timeStr = formatTime(m.timeLimit || 120);
+  const timeStr = formatTime(m.timeLimit || 90);
 
   body.innerHTML = `
     <h2>${escapeHtml(m.title)}</h2>
@@ -1160,7 +1154,7 @@ function renderBrief() {
       <ol style="padding-left:1.2rem;color:var(--text);font-size:.8rem;line-height:1.5">${stepsHtml}</ol>
     </div>
     <div style="margin-top:.75rem;font-size:.75rem;color:var(--yellow)">
-      ⏱ You have ${timeStr} once you launch. Hit zero and you're locked out.
+      ⏱ You have ${timeStr} once you launch. Timer keeps running even if you leave the app.
     </div>
     <div id="help-box" class="card-sub" style="margin-top:.75rem"></div>
     <div style="display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap">
@@ -1206,19 +1200,15 @@ function launchScenario() {
   historyIndex = -1;
   missionEnding = false;
   renderTerminal();
-  startMissionTimer(currentMission.timeLimit || 120);
+  startMissionTimer(currentMission.timeLimit || 90);
 }
 
 function renderTerminal() {
   const m = currentMission;
   const body = document.getElementById("mission-body");
-  const timeStr = formatTime(m.timeLimit || 120);
+  const timeStr = formatTime(m.timeLimit || 90);
   body.innerHTML = `
     <h2>${escapeHtml(m.title)} — LIVE</h2>
-    <div id="mission-timer" class="mission-timer">
-      <div class="timer-bar"><div class="timer-fill"></div></div>
-      <span class="timer-text">${timeStr}</span>
-    </div>
     <div class="card-sub" style="margin-bottom:.5rem">
       type <code style="color:var(--green)">help</code> for commands · <code style="color:var(--green)">hint</code> for next step
     </div>
@@ -1481,6 +1471,7 @@ function failScenario(reason) {
   if (missionEnding) return;
   missionEnding = true;
   stopMissionTimer();
+  removeMissionTimerBox();
   const m = currentMission;
   if (!m) return;
 
@@ -1537,6 +1528,7 @@ function finishScenario() {
   if (missionEnding) return;
   missionEnding = true;
   stopMissionTimer();
+  removeMissionTimerBox();
 
   const m = currentMission;
   const isStory = m.isStory;
@@ -1657,6 +1649,7 @@ function showBustedScreen(m, pointsGained, xpGained, heatGain, busted, isStory) 
 
 function closeMission() {
   stopMissionTimer();
+  removeMissionTimerBox();
   missionEnding = false;
   document.getElementById("mission-modal").classList.add("hidden");
   currentMission = null;
@@ -1717,8 +1710,18 @@ function drawShareCard(canvas) {
 
   ctx.strokeStyle = "rgba(34,255,136,0.06)";
   ctx.lineWidth = 1;
-  for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-  for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  for (let x = 0; x < W; x += 40) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, H);
+    ctx.stroke();
+  }
+  for (let y = 0; y < H; y += 40) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(W, y);
+    ctx.stroke();
+  }
 
   ctx.strokeStyle = rank.color;
   ctx.lineWidth = 4;
@@ -1889,8 +1892,10 @@ document.addEventListener("click", (e) => {
 });
 
 startPrompt.addEventListener("click", enterGame);
+
 document.addEventListener("keydown", (e) => {
-  if ((e.key === "Enter" || e.key === " ") && !startPrompt.classList.contains("hidden") &&
+  if ((e.key === "Enter" || e.key === " ") &&
+      !startPrompt.classList.contains("hidden") &&
       !bootScreen.classList.contains("fade-out")) {
     e.preventDefault();
     enterGame();
