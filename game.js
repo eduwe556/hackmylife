@@ -2,6 +2,17 @@
    HackMyLife — Boot, Desktop, Apps, Terminal
    ============================================================ */
 
+/* ---------- TIMER OVERRIDES (shorter, more challenging) ---------- */
+(function applyTimerOverrides() {
+  const TIMERS = {
+    m1: 35, m2: 45, m3: 45, m4: 60, m5: 60, m6: 60, m7: 55, m8: 65,
+    m9: 65, m10: 75, m11: 65, m12: 80, m13: 65, m14: 85, m15: 90, m16: 95,
+    s1: 45, s2: 60, s3: 60, s4: 75, s5: 90,
+  };
+  GAME_DATA.missions.forEach(m => { if (TIMERS[m.id]) m.timeLimit = TIMERS[m.id]; });
+  GAME_DATA.stories.forEach(s => { if (TIMERS[s.id]) s.timeLimit = TIMERS[s.id]; });
+})();
+
 /* ---------- BOOT ---------- */
 const bootScreen   = document.getElementById("boot-screen");
 const bootLogEl    = document.getElementById("boot-log");
@@ -256,7 +267,8 @@ function getDailyChallenge() {
     difficulty: Math.min(5, base.difficulty + 1),
     rewardPoints: base.rewardPoints * 3,
     rewardXp: base.rewardXp * 2,
-    timeLimit: (base.timeLimit || 90) + 20,
+    /* Daily uses the base timeLimit — no bonus. Tight but fair. */
+    timeLimit: base.timeLimit || 60,
     isDaily: true,
   };
 }
@@ -770,7 +782,7 @@ function renderMissions(el) {
     }
 
     const heatPreview = realHeatGain(m.difficulty);
-    const timeStr = formatTime(m.timeLimit || 90);
+    const timeStr = formatTime(m.timeLimit || 60);
 
     card.innerHTML = `
       <div class="card-title">
@@ -817,7 +829,7 @@ function renderStory(el) {
     else if (!levelOK) { status = `<span class="tag red">Lv.${s.unlockLevel}</span>`; msg = `Reach level ${s.unlockLevel} to unlock.`; }
     else { status = '<span class="tag gold">NEW</span>'; msg = "Tap to read and begin."; }
 
-    const timeStr = formatTime(s.timeLimit || 90);
+    const timeStr = formatTime(s.timeLimit || 45);
 
     card.innerHTML = `
       <div class="card-title">
@@ -854,7 +866,7 @@ function openStoryReview(s) {
   document.getElementById("story-close").addEventListener("click", () => modal.classList.add("hidden"));
 }
 
-/* ---------- COMMANDS TAB (all unlocked) ---------- */
+/* ---------- COMMANDS TAB ---------- */
 function renderCommands(el) {
   const intro = document.createElement("div");
   intro.className = "card";
@@ -1043,47 +1055,20 @@ let cmdHistory = [];
 let historyIndex = -1;
 let missionEnding = false;
 
-
 /* ---------- TIMER ---------- */
 let missionTimer = null;
 let missionTimeLeft = 0;
 let missionTimeTotal = 0;
-let missionDeadline = 0;
+let lastTickTime = 0;
 
 function createMissionTimerBox() {
-  const host = document.getElementById("mission-body");
-  if (!host) {
-    console.error("HackMyLife: mission-body element not found.");
-    return null;
-  }
-
   let el = document.getElementById("mission-timer");
-
-  if (!el) {
-    el = document.createElement("div");
-    el.id = "mission-timer";
-    el.className = "mission-timer";
-
-    el.innerHTML = `
-      <div class="timer-bar">
-        <div class="timer-fill"></div>
-      </div>
-      <span class="timer-text">0:00</span>
-    `;
-  }
-
-  if (el.parentElement !== host) {
-    host.prepend(el);
-  }
-
-  // Make sure the timer is not hidden.
-  el.style.display = "flex";
-  el.style.visibility = "visible";
-  el.style.opacity = "1";
-  el.style.width = "100%";
-  el.style.position = "relative";
-  el.style.zIndex = "5";
-
+  if (el) el.remove();
+  el = document.createElement("div");
+  el.id = "mission-timer";
+  el.className = "mission-timer";
+  el.innerHTML = `<div class="timer-bar"><div class="timer-fill"></div></div><span class="timer-text">0:00</span>`;
+  document.body.appendChild(el);
   return el;
 }
 
@@ -1094,14 +1079,11 @@ function removeMissionTimerBox() {
 
 function startMissionTimer(seconds) {
   stopMissionTimer();
-
-  missionTimeTotal = Math.max(1, Number(seconds) || 60);
+  missionTimeTotal = Math.max(1, seconds);
   missionTimeLeft = missionTimeTotal;
-  missionDeadline = Date.now() + missionTimeTotal * 1000;
-
+  lastTickTime = Date.now();
   createMissionTimerBox();
   updateTimerDisplay();
-
   missionTimer = setInterval(timerTick, 100);
 }
 
@@ -1110,67 +1092,35 @@ function stopMissionTimer() {
     clearInterval(missionTimer);
     missionTimer = null;
   }
-
-  missionDeadline = 0;
 }
 
 function timerTick() {
-  if (!missionDeadline || missionEnding) return;
-
-  missionTimeLeft = Math.max(0, (missionDeadline - Date.now()) / 1000);
-
+  const now = Date.now();
+  const delta = (now - lastTickTime) / 1000;
+  lastTickTime = now;
+  missionTimeLeft = Math.max(0, missionTimeLeft - delta);
   updateTimerDisplay();
-
-  if (missionTimeLeft <= 0) {
+  if (missionTimeLeft <= 0 && !missionEnding) {
     stopMissionTimer();
     failScenario("timeout");
   }
 }
 
 function updateTimerDisplay() {
-  const el = createMissionTimerBox();
+  const el = document.getElementById("mission-timer");
   if (!el) return;
-
   const sec = Math.ceil(missionTimeLeft);
-  const minutes = Math.floor(sec / 60);
-  const seconds = sec % 60;
-
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
   const textEl = el.querySelector(".timer-text");
   const fillEl = el.querySelector(".timer-fill");
-
-  if (textEl) {
-    textEl.textContent =
-      `${minutes}:${String(seconds).padStart(2, "0")}`;
-  }
-
-  if (fillEl) {
-    fillEl.style.width =
-      `${Math.max(0, (missionTimeLeft / missionTimeTotal) * 100)}%`;
-  }
-
-  if (sec <= 10) {
-    el.classList.add("critical");
-    el.classList.remove("low");
-  } else if (sec <= 30) {
-    el.classList.add("low");
-    el.classList.remove("critical");
-  } else {
-    el.classList.remove("low", "critical");
-  }
+  if (textEl) textEl.textContent = `${m}:${String(s).padStart(2, "0")}`;
+  if (fillEl) fillEl.style.width = ((missionTimeLeft / missionTimeTotal) * 100) + "%";
+  /* Blink + red at 10 seconds left (was 20) */
+  if (sec <= 10) el.classList.add("critical");
+  else el.classList.remove("critical");
 }
 
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && missionDeadline && !missionEnding) {
-    timerTick();
-  }
-});
-
-window.addEventListener("focus", () => {
-  if (missionDeadline && !missionEnding) {
-    timerTick();
-  }
-});
-/* ---------- SCENARIO FLOW (continued) ---------- */
 function openScenario(s, isStory) {
   currentMission = { ...s, isStory: !!isStory };
   document.getElementById("mission-modal").classList.remove("hidden");
@@ -1195,7 +1145,7 @@ function renderBrief() {
     : "";
 
   const heatPreview = realHeatGain(m.difficulty);
-  const timeStr = formatTime(m.timeLimit || 90);
+  const timeStr = formatTime(m.timeLimit || 60);
 
   body.innerHTML = `
     <h2>${escapeHtml(m.title)}</h2>
@@ -1265,23 +1215,14 @@ function launchScenario() {
   historyIndex = -1;
   missionEnding = false;
   renderTerminal();
-  startMissionTimer(currentMission.timeLimit || 90);
+  startMissionTimer(currentMission.timeLimit || 60);
 }
-
 
 function renderTerminal() {
   const m = currentMission;
   const body = document.getElementById("mission-body");
-  const timeStr = formatTime(m.timeLimit || 90);
-
+  const timeStr = formatTime(m.timeLimit || 60);
   body.innerHTML = `
-    <div id="mission-timer" class="mission-timer">
-      <div class="timer-bar">
-        <div class="timer-fill"></div>
-      </div>
-      <span class="timer-text">0:00</span>
-    </div>
-
     <h2>${escapeHtml(m.title)} — LIVE</h2>
     <div class="card-sub" style="margin-bottom:.5rem">
       type <code style="color:var(--green)">help</code> for commands · <code style="color:var(--green)">hint</code> for next step
@@ -1298,7 +1239,6 @@ function renderTerminal() {
       <button id="btn-abort" class="btn ghost" type="button">ABORT</button>
       <button id="btn-hint" class="btn ghost" type="button">HINT</button>
     </div>`;
-}
 
   const term = document.getElementById("term");
   const input = document.getElementById("cmd-input");
@@ -1785,18 +1725,8 @@ function drawShareCard(canvas) {
 
   ctx.strokeStyle = "rgba(34,255,136,0.06)";
   ctx.lineWidth = 1;
-  for (let x = 0; x < W; x += 40) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, H);
-    ctx.stroke();
-  }
-  for (let y = 0; y < H; y += 40) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(W, y);
-    ctx.stroke();
-  }
+  for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
 
   ctx.strokeStyle = rank.color;
   ctx.lineWidth = 4;
@@ -1967,10 +1897,8 @@ document.addEventListener("click", (e) => {
 });
 
 startPrompt.addEventListener("click", enterGame);
-
 document.addEventListener("keydown", (e) => {
-  if ((e.key === "Enter" || e.key === " ") &&
-      !startPrompt.classList.contains("hidden") &&
+  if ((e.key === "Enter" || e.key === " ") && !startPrompt.classList.contains("hidden") &&
       !bootScreen.classList.contains("fade-out")) {
     e.preventDefault();
     enterGame();
