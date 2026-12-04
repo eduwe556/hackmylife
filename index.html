@@ -4,9 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#050505" />
-  <link rel="manifest" href="manifest.json" />
-  <meta name="description" content="HackMyLife — live two lives. Hack by night, survive by day." />
+  <meta name="description" content="HackMyLife — a hacker simulation game. Run missions in a terminal, manage energy and heat, don't get caught." />
   <title>HackMyLife</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="desktop.css" />
 </head>
@@ -113,7 +116,7 @@
   <div id="tutorial-overlay" class="tutorial-overlay hidden">
     <div class="tut-arrow" id="tut-arrow">▲</div>
     <div class="tut-bubble" id="tut-bubble">
-      <div class="tut-step" id="tut-step">1 / 5</div>
+      <div class="tut-step" id="tut-step">1 / 7</div>
       <div class="tut-text" id="tut-text"></div>
       <div class="tut-actions">
         <button class="btn ghost" id="tut-skip" type="button">SKIP</button>
@@ -126,5 +129,6 @@
   <script src="data.js"></script>
   <script src="state.js"></script>
   <script src="game.js"></script>
+  <script src="mavuly.js"></script>
 </body>
 </html>
