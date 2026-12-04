@@ -1043,18 +1043,33 @@ let cmdHistory = [];
 let historyIndex = -1;
 let missionEnding = false;
 
+
 /* ---------- TIMER ---------- */
 let missionTimer = null;
 let missionTimeLeft = 0;
-let lastTickTime = 0;
+let missionTimeTotal = 0;
+let missionDeadline = 0;
 
 function createMissionTimerBox() {
+  const host = document.getElementById("mission-body");
+  if (!host) return null;
+
   let el = document.getElementById("mission-timer");
-  if (el) el.remove();
-  el = document.createElement("div");
-  el.id = "mission-timer";
-  el.className = "mission-timer";
-  document.body.appendChild(el);
+
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "mission-timer";
+    el.className = "mission-timer";
+    el.innerHTML = `
+      <div class="timer-bar">
+        <div class="timer-fill"></div>
+      </div>
+      <span class="timer-text">0:00</span>
+    `;
+  }
+
+  if (el.parentElement !== host) host.prepend(el);
+
   return el;
 }
 
@@ -1065,10 +1080,16 @@ function removeMissionTimerBox() {
 
 function startMissionTimer(seconds) {
   stopMissionTimer();
-  missionTimeLeft = Math.max(1, seconds);
-  lastTickTime = Date.now();
+
+  missionTimeTotal = Math.max(1, Number(seconds) || 60);
+  missionTimeLeft = missionTimeTotal;
+
+  // Absolute deadline: countdown continues even when tab is inactive.
+  missionDeadline = Date.now() + missionTimeTotal * 1000;
+
   createMissionTimerBox();
   updateTimerDisplay();
+
   missionTimer = setInterval(timerTick, 100);
 }
 
@@ -1077,33 +1098,64 @@ function stopMissionTimer() {
     clearInterval(missionTimer);
     missionTimer = null;
   }
+
+  missionDeadline = 0;
 }
 
 function timerTick() {
-  const now = Date.now();
-  const delta = (now - lastTickTime) / 1000;
-  lastTickTime = now;
-  missionTimeLeft = Math.max(0, missionTimeLeft - delta);
+  if (!missionDeadline || missionEnding) return;
+
+  // Calculate remaining time from the actual deadline.
+  missionTimeLeft = Math.max(0, (missionDeadline - Date.now()) / 1000);
+
   updateTimerDisplay();
-  if (missionTimeLeft <= 0 && !missionEnding) {
+
+  if (missionTimeLeft <= 0) {
     stopMissionTimer();
     failScenario("timeout");
   }
 }
 
 function updateTimerDisplay() {
-  const el = document.getElementById("mission-timer");
+  const el = document.getElementById("mission-timer") || createMissionTimerBox();
   if (!el) return;
+
   const sec = Math.ceil(missionTimeLeft);
   const m = Math.floor(sec / 60);
   const s = sec % 60;
-  el.textContent = `${m}:${String(s).padStart(2, "0")}`;
-  if (sec <= 20) {
-    el.classList.add("critical");
-  } else {
-    el.classList.remove("critical");
+
+  const textEl = el.querySelector(".timer-text");
+  const fillEl = el.querySelector(".timer-fill");
+
+  if (textEl) {
+    textEl.textContent = `${m}:${String(s).padStart(2, "0")}`;
   }
+
+  if (fillEl) {
+    fillEl.style.width =
+      Math.max(0, (missionTimeLeft / missionTimeTotal) * 100) + "%";
+  }
+
+  if (sec <= 10) el.classList.add("critical");
+  else el.classList.remove("critical");
+
+  if (sec <= 30 && sec > 10) el.classList.add("low");
+  else el.classList.remove("low");
 }
+
+/* Immediately catch up when the player returns to the game. */
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && missionDeadline && !missionEnding) {
+    timerTick();
+  }
+});
+
+/* Also catch up when the game becomes active again. */
+window.addEventListener("focus", () => {
+  if (missionDeadline && !missionEnding) {
+    timerTick();
+  }
+});
 
 /* ---------- SCENARIO FLOW (continued) ---------- */
 function openScenario(s, isStory) {
