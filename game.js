@@ -1255,11 +1255,20 @@ function launchScenario() {
   startMissionTimer(currentMission.timeLimit || 90);
 }
 
+
 function renderTerminal() {
   const m = currentMission;
   const body = document.getElementById("mission-body");
   const timeStr = formatTime(m.timeLimit || 90);
+
   body.innerHTML = `
+    <div id="mission-timer" class="mission-timer">
+      <div class="timer-bar">
+        <div class="timer-fill"></div>
+      </div>
+      <span class="timer-text">0:00</span>
+    </div>
+
     <h2>${escapeHtml(m.title)} — LIVE</h2>
     <div class="card-sub" style="margin-bottom:.5rem">
       type <code style="color:var(--green)">help</code> for commands · <code style="color:var(--green)">hint</code> for next step
@@ -1276,6 +1285,7 @@ function renderTerminal() {
       <button id="btn-abort" class="btn ghost" type="button">ABORT</button>
       <button id="btn-hint" class="btn ghost" type="button">HINT</button>
     </div>`;
+}
 
   const term = document.getElementById("term");
   const input = document.getElementById("cmd-input");
